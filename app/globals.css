@@ -142,3 +142,30 @@ a {
     @apply font-sans;
   }
 }
+
+/* Pickup-service Swiper pagination — matches reference (teal active dash) */
+.pickup-swiper {
+  width: 100%;
+  height: 100%;
+}
+.pickup-swiper .swiper-slide {
+  height: 100%;
+}
+.pickup-bullet {
+  display: inline-block;
+  height: 8px;
+  width: 22px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.5);
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  transition: background-color 0.3s ease, width 0.3s ease;
+}
+.pickup-bullet:hover {
+  background-color: rgba(255, 255, 255, 0.8);
+}
+.pickup-bullet-active {
+  background-color: #1FB57A;
+  width: 36px;
+}

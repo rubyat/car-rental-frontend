@@ -2,11 +2,7 @@
 
 import Image from "next/image";
 import { motion, useReducedMotion, type Variants } from "motion/react";
-import Navbar from "../shared/Navbar";
-import Button from "../ui/LegacyButton";
 import {
-  ctaIn,
-  fadeDown,
   fadeIn,
   fadeUp,
   groundHaze,
@@ -157,11 +153,7 @@ export default function Hero() {
         aria-hidden
       />
 
-      <motion.div variants={pick(fadeDown)} className="relative z-20">
-        <Navbar />
-      </motion.div>
-
-      <div className="relative z-10 flex-1 mx-auto max-w-7xl w-full px-5 sm:px-8 lg:px-12 pt-28 sm:pt-32 lg:pt-32 pb-0 flex flex-col items-center justify-start text-center">
+      <div className="relative z-10 flex-1 mx-auto max-w-7xl w-full px-5 sm:px-8 lg:px-12 pt-32 sm:pt-36 lg:pt-40 pb-0 flex flex-col items-center justify-start text-center">
         <motion.h1
           variants={staggerContainer({
             staggerChildren: prefersReducedMotion ? 0 : 0.15,

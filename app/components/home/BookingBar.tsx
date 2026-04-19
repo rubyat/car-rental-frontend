@@ -56,7 +56,7 @@ export default function BookingBar() {
         staggerChildren: prefersReducedMotion ? 0 : 0.08,
         delayChildren: prefersReducedMotion ? 0 : 0.1,
       })}
-      className="relative z-20 mx-auto max-w-7xl px-5 sm:px-8 lg:px-10 -mt-10 sm:-mt-12 lg:-mt-14"
+      className="relative z-20 mx-auto max-w-5xl px-5 sm:px-8 lg:px-10 -mt-10 sm:-mt-12 lg:-mt-14"
     >
       <motion.div
         variants={pick(fadeUpIn)}
