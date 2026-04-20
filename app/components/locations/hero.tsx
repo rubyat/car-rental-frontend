@@ -60,9 +60,13 @@ export default function Hero({ content }: HeroProps) {
         }}
       />
 
-      {/* Background: light bloom (shifted right toward skyline) */}
+      {/* Background: light bloom (shifted right toward skyline), breathing after entrance */}
       <motion.div
-        variants={pick(heroBloom)}
+        variants={
+          prefersReducedMotion
+            ? INSTANT
+            : ({ ...heroBloom, ...heroBreathe } as Variants)
+        }
         animate={prefersReducedMotion ? "visible" : ["visible", "idle"]}
         className="pointer-events-none absolute -z-10"
         style={{
@@ -77,13 +81,6 @@ export default function Hero({ content }: HeroProps) {
             "radial-gradient(closest-side, rgba(255,255,255,0.28), rgba(255,255,255,0.06) 45%, transparent 70%)",
           filter: "blur(20px)",
         }}
-        aria-hidden
-      />
-      {/* Breathing wrapper for bloom */}
-      <motion.div
-        variants={pick(heroBreathe)}
-        animate={prefersReducedMotion ? "visible" : "idle"}
-        className="absolute inset-0 -z-10 pointer-events-none"
         aria-hidden
       />
 
@@ -155,7 +152,7 @@ export default function Hero({ content }: HeroProps) {
               variants={pick(fadeUp)}
               className="inline-flex items-center gap-2 px-3 py-1 rounded-full ring-1 ring-white/15 bg-white/5 backdrop-blur-sm"
             >
-              <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" />
+              <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse motion-reduce:animate-none" />
               <span className="text-[11px] sm:text-[12px] font-medium tracking-[0.14em] uppercase text-white/70">
                 {content.eyebrow}
               </span>

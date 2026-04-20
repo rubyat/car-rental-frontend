@@ -57,7 +57,7 @@ export function DatePicker({
         )
       : variant === "dark-inline"
       ? cn(
-          "flex w-full items-center gap-2 bg-transparent outline-none text-[14px] text-white text-left cursor-pointer disabled:opacity-50",
+          "flex w-full items-center gap-2 bg-transparent outline-none text-[14px] text-white text-left cursor-pointer disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:rounded-md",
           className
         )
       : cn(

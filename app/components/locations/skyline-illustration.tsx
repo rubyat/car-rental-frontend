@@ -16,8 +16,8 @@ const traceDraw: Variants = {
     pathLength: 1,
     opacity: 1,
     transition: {
-      pathLength: { duration: 2, ease: "easeInOut" },
-      opacity: { duration: 0.3 },
+      pathLength: { duration: 2, delay: 2.4, ease: "easeInOut" },
+      opacity: { duration: 0.3, delay: 2.4 },
     },
   },
 };
@@ -78,7 +78,6 @@ export default function SkylineIllustration({ pins }: SkylineIllustrationProps) 
             fill="none"
             className="text-white/20"
             variants={traceDraw}
-            transition={{ delay: 2.4 }}
           />
         )}
       </motion.svg>
