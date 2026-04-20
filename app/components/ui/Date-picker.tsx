@@ -12,7 +12,7 @@ import {
   PopoverTrigger,
 } from "@/app/components/ui/popover";
 
-type DatePickerVariant = "outlined" | "inline";
+type DatePickerVariant = "outlined" | "inline" | "dark-inline";
 
 export type DatePickerProps = {
   label?: string;
@@ -55,19 +55,34 @@ export function DatePicker({
           "inline-flex items-center gap-2 h-9 px-3 rounded-md border border-input bg-background text-sm text-foreground hover:bg-accent hover:text-accent-foreground disabled:pointer-events-none disabled:opacity-50 justify-start font-normal w-full",
           className
         )
+      : variant === "dark-inline"
+      ? cn(
+          "flex w-full items-center gap-2 bg-transparent outline-none text-[14px] text-white text-left cursor-pointer disabled:opacity-50",
+          className
+        )
       : cn(
           "flex w-full items-center gap-2 bg-transparent outline-none text-[14px] text-foreground text-left cursor-pointer disabled:opacity-50",
           className
         );
 
   return (
-    <div className={variant === "outlined" ? "flex flex-col gap-2" : "flex-1 min-w-0 px-4 py-3"}>
+    <div
+      className={
+        variant === "outlined"
+          ? "flex flex-col gap-2"
+          : variant === "dark-inline"
+          ? "flex-1 min-w-0 px-4 py-2.5 rounded-xl transition-colors focus-within:bg-white/6"
+          : "flex-1 min-w-0 px-4 py-3"
+      }
+    >
       {label ? (
         <label
           htmlFor={triggerId}
           className={
             variant === "outlined"
               ? "text-sm font-medium leading-none"
+              : variant === "dark-inline"
+              ? "block text-[11px] text-white/50 mb-1 tracking-wide uppercase"
               : "block text-[13px] text-foreground/60 mb-1.5"
           }
         >
@@ -83,15 +98,27 @@ export function DatePicker({
             className={triggerClass}
           >
             <CalendarIcon
-              size={16}
+              size={variant === "dark-inline" ? 14 : 16}
               strokeWidth={1.8}
               className={
                 variant === "outlined"
                   ? "shrink-0 opacity-70"
+                  : variant === "dark-inline"
+                  ? "text-white/45 shrink-0"
                   : "text-foreground/60 shrink-0"
               }
             />
-            <span className={date ? "" : variant === "outlined" ? "text-muted-foreground" : "text-foreground/40"}>
+            <span
+              className={
+                date
+                  ? ""
+                  : variant === "outlined"
+                  ? "text-muted-foreground"
+                  : variant === "dark-inline"
+                  ? "text-white/35"
+                  : "text-foreground/40"
+              }
+            >
               {date ? format(date, "PPP") : placeholder}
             </span>
           </button>
