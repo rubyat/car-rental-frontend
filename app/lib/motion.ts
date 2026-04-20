@@ -235,3 +235,15 @@ export function speedStreak({ duration, delay, opacity }: StreakConfig): Variant
     },
   };
 }
+
+export const strokeDraw: Variants = {
+  hidden: { pathLength: 0, opacity: 0 },
+  visible: (i: number = 0) => ({
+    pathLength: 1,
+    opacity: 1,
+    transition: {
+      pathLength: { duration: 1.4, delay: i * 0.08, ease: EASE_OUT_EXPO },
+      opacity: { duration: 0.2, delay: i * 0.08 },
+    },
+  }),
+};
