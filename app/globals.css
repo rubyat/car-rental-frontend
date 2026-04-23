@@ -169,3 +169,36 @@ a {
   background-color: #1FB57A;
   width: 36px;
 }
+
+/* Testimonials marquee — seamless horizontal scroll for two duplicated tracks */
+@keyframes testimonial-marquee-ltr {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+@keyframes testimonial-marquee-rtl {
+  from { transform: translate3d(-50%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+.testimonial-marquee {
+  display: flex;
+  width: max-content;
+  animation-duration: 60s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-play-state: running;
+  will-change: transform;
+}
+.testimonial-marquee--ltr {
+  animation-name: testimonial-marquee-ltr;
+}
+.testimonial-marquee--rtl {
+  animation-name: testimonial-marquee-rtl;
+}
+.testimonial-marquee-group:hover .testimonial-marquee {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .testimonial-marquee {
+    animation: none;
+  }
+}
