@@ -6,8 +6,8 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { motion, useReducedMotion, type Variants } from "motion/react";
 
-import { getBrands, type BrandListItem } from "@/lib/api/brands";
-import { isApiError } from "@/lib/api/errors";
+import { getBrands, type BrandListItem } from "@/app/lib/api/brands";
+import { isApiError } from "@/app/lib/api/errors";
 import { AsyncListBody } from "@/app/components/shared/async-list-body";
 import { TileGridSkeleton } from "@/app/components/shared/tile-grid-skeleton";
 import {

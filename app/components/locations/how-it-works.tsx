@@ -1,38 +1,18 @@
 "use client";
 
+import { useCallback, useEffect, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowRight } from "lucide-react";
 
+import { getHowItWorks, type HowItWorksData } from "@/app/lib/api/how-it-works";
+import { isApiError } from "@/app/lib/api/errors";
+import { AsyncListBody } from "@/app/components/shared/async-list-body";
 import {
   IN_VIEW_ONCE,
   fadeUpIn,
   pressable,
   staggerContainer,
 } from "@/app/lib/motion";
-
-type Step = {
-  number: string;
-  title: string;
-  body: string;
-};
-
-const STEPS: Step[] = [
-  {
-    number: "1",
-    title: "Find your car",
-    body: "Enter a date and location in Atlanta (or beyond) and browse thousands of cars listed by local hosts.",
-  },
-  {
-    number: "2",
-    title: "Book with Premier",
-    body: "Book on the app or online, choose a protection plan, and say hi to your host. Cancel free up to 24 hours before your trip, and get discounts on longer bookings.",
-  },
-  {
-    number: "3",
-    title: "Hit the roads of ATL",
-    body: "Have the car delivered or pick it up from your host. Check in with the app, grab the keys, and hit the streets of Atlanta.",
-  },
-];
 
 function Squiggle() {
   return (
@@ -54,9 +34,51 @@ function Squiggle() {
   );
 }
 
+function StepsSkeleton() {
+  return (
+    <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-10 sm:gap-12 animate-pulse">
+      {[1, 2, 3].map((i) => (
+        <div key={i} className="flex flex-col gap-3">
+          <div className="h-8 w-8 rounded-full bg-foreground/10" />
+          <div className="h-4 w-3/4 rounded bg-foreground/10" />
+          <div className="h-3 w-full rounded bg-foreground/10" />
+          <div className="h-3 w-5/6 rounded bg-foreground/10" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function HowItWorks() {
   const prefersReducedMotion = useReducedMotion();
   const variant = prefersReducedMotion ? undefined : fadeUpIn;
+
+  const [data, setData] = useState<HowItWorksData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const result = await getHowItWorks();
+      setData(result);
+    } catch (e) {
+      const message = isApiError(e)
+        ? e.message
+        : e instanceof Error
+          ? e.message
+          : "Could not load content. Please try again.";
+      setError(message);
+      setData(null);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
 
   return (
     <section aria-labelledby="how-it-works-heading" className="bg-white">
@@ -75,32 +97,41 @@ export default function HowItWorks() {
             id="how-it-works-heading"
             className="text-[24px] sm:text-[28px] lg:text-[32px] font-bold tracking-tight text-foreground leading-tight"
           >
-            Car rental Atlanta: How it works
+            {data?.heading ?? "Car rental Atlanta: How it works"}
           </h2>
           <p className="mt-3 text-[13px] sm:text-[14px] text-foreground/55 leading-relaxed">
-            Ready to explore the landmarks and hidden treasures of Atlanta? Renting with a local host gives you complete control over your journey — from compact EVs to Jeep Wranglers, we&apos;ve got the keys to your perfect ride.
+            {data?.subtitle ?? ""}
           </p>
           <Squiggle />
         </motion.div>
 
-        <div className="mt-12 sm:mt-14 grid grid-cols-1 md:grid-cols-3 gap-10 sm:gap-12">
-          {STEPS.map((step) => (
-            <motion.div key={step.number} variants={variant} className="flex flex-col">
-              <span
-                aria-hidden="true"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full  text-[13px] font-semibold text-primary/90 bg-[#f5c542]"
-              >
-                {step.number}
-              </span>
-              <h3 className="mt-5 text-[16px] font-semibold text-foreground">
-                {step.title}
-              </h3>
-              <p className="mt-2 text-[13.5px] leading-relaxed text-foreground/60">
-                {step.body}
-              </p>
-            </motion.div>
-          ))}
-        </div>
+        <AsyncListBody
+          loading={loading}
+          error={error}
+          onRetry={() => void load()}
+          isEmpty={!data || data.steps.length === 0}
+          emptyMessage="No steps to show right now."
+          skeleton={<StepsSkeleton />}
+        >
+          <div className="mt-12 sm:mt-14 grid grid-cols-1 md:grid-cols-3 gap-10 sm:gap-12">
+            {data?.steps.map((step) => (
+              <motion.div key={step.id} variants={variant} className="flex flex-col">
+                <span
+                  aria-hidden="true"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[13px] font-semibold text-foreground bg-[#f5c542]"
+                >
+                  {step.number}
+                </span>
+                <h3 className="mt-5 text-[16px] font-semibold text-foreground">
+                  {step.title}
+                </h3>
+                <p className="mt-2 text-[13.5px] leading-relaxed text-foreground/60">
+                  {step.description}
+                </p>
+              </motion.div>
+            ))}
+          </div>
+        </AsyncListBody>
 
         <motion.div variants={variant} className="mt-12 sm:mt-14 flex justify-center">
           <motion.button

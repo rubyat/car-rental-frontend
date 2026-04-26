@@ -15,6 +15,16 @@ const nextConfig: NextConfig = {
         hostname: "apicar.chaardik.com",
         pathname: "/**",
       },
+      {
+        protocol: "https",
+        hostname: "webapps.mis.digital",
+        pathname: "/**",
+      },
+      {
+        protocol: "http",
+        hostname: "webapps.mis.digital",
+        pathname: "/**",
+      },
     ],
     unoptimized: true,
   },

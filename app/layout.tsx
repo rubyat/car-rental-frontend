@@ -15,6 +15,11 @@ const figtree = Figtree({
 export const metadata: Metadata = {
   title: "Car Rental Service",
   description: "Convenient and reliable car rental service for all your travel needs.",
+  icons: {
+    icon: "/logo.svg",
+    shortcut: "/logo.svg",
+    apple: "/logo.svg",
+  },
 };
 
 export default function RootLayout({

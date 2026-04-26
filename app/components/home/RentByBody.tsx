@@ -1,13 +1,16 @@
 "use client";
 
+import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { motion, useReducedMotion, type Variants } from "motion/react";
 
-import { bodyTypes, type BodyType } from "@/app/lib/data";
+import { getBodyTypes, type BodyTypeListItem } from "@/app/lib/api/body-types";
+import { isApiError } from "@/app/lib/api/errors";
+import { AsyncListBody } from "@/app/components/shared/async-list-body";
+import { TileGridSkeleton } from "@/app/components/shared/tile-grid-skeleton";
 import {
-  IN_VIEW_ONCE,
   fadeUpIn,
   staggerContainer,
   tileHover,
@@ -23,7 +26,7 @@ function BodyTile({
   body,
   reduced,
 }: {
-  body: BodyType;
+  body: BodyTypeListItem;
   reduced: boolean;
 }) {
   return (
@@ -31,23 +34,39 @@ function BodyTile({
       variants={reduced ? INSTANT : fadeUpIn}
       className="flex flex-col items-center"
     >
-      <motion.div
-        variants={reduced ? undefined : tileHover}
-        initial="rest"
-        whileHover={reduced ? undefined : "hover"}
-        className="flex items-center justify-center w-full h-24 rounded-2xl bg-tertiary transition-colors duration-200 hover:bg-[#EFEFEF] cursor-pointer"
+      <Link
+        href={`/?bodyType=${encodeURIComponent(body.slug)}`}
+        className="w-full"
       >
-        <motion.div variants={reduced ? undefined : tileLogoHover}>
-          <Image
-            src={body.icon}
-            alt={`${body.name} body type`}
-            width={body.width}
-            height={body.height}
-            className="h-10 w-auto object-contain"
-          />
+        <motion.div
+          variants={reduced ? undefined : tileHover}
+          initial="rest"
+          whileHover={reduced ? undefined : "hover"}
+          className="flex items-center justify-center w-full h-24 rounded-2xl bg-tertiary transition-colors duration-200 hover:bg-[#EFEFEF] cursor-pointer"
+        >
+          {body.iconSrc ? (
+            <motion.div
+              className="relative h-10 w-22 shrink-0"
+              variants={reduced ? undefined : tileLogoHover}
+            >
+              <Image
+                src={body.iconSrc}
+                alt={`${body.name} body type`}
+                fill
+                className="object-contain"
+                sizes="(min-width: 1024px) 8vw, 20vw"
+              />
+            </motion.div>
+          ) : (
+            <span className="text-[13px] font-semibold tracking-[0.14em] text-foreground uppercase">
+              {body.name}
+            </span>
+          )}
         </motion.div>
-      </motion.div>
-      <span className="mt-3 text-[13px] text-foreground/70">{body.name}</span>
+        <span className="mt-3 block text-center text-[13px] text-foreground/70">
+          {body.name}
+        </span>
+      </Link>
     </motion.div>
   );
 }
@@ -55,13 +74,39 @@ function BodyTile({
 export default function RentByBody() {
   const prefersReducedMotion = useReducedMotion();
   const pick = (v: Variants) => (prefersReducedMotion ? INSTANT : v);
+  const [bodyTypes, setBodyTypes] = useState<BodyTypeListItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await getBodyTypes();
+      setBodyTypes(data);
+    } catch (e) {
+      const message = isApiError(e)
+        ? e.message
+        : e instanceof Error
+          ? e.message
+          : "Could not load body types. Please try again.";
+      setError(message);
+      setBodyTypes([]);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
 
   return (
     <motion.section
       aria-labelledby="rent-by-body-heading"
       initial="hidden"
       whileInView="visible"
-      viewport={IN_VIEW_ONCE}
+      viewport={{ once: true, amount: 0.15, margin: "0px" }}
       variants={staggerContainer({
         staggerChildren: prefersReducedMotion ? 0 : 0.08,
       })}
@@ -78,7 +123,7 @@ export default function RentByBody() {
           Rent by body type
         </h2>
         <Link
-          href="#"
+          href="/"
           className="inline-flex items-center gap-1.5 text-[14px] text-foreground/80 hover:text-foreground transition-colors"
         >
           View all
@@ -92,20 +137,36 @@ export default function RentByBody() {
         </Link>
       </motion.div>
 
-      <motion.div
-        variants={staggerContainer({
-          staggerChildren: prefersReducedMotion ? 0 : 0.06,
-        })}
-        className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4"
-      >
-        {bodyTypes.map((body, i) => (
-          <BodyTile
-            key={`${body.name}-${i}`}
-            body={body}
-            reduced={!!prefersReducedMotion}
+      <AsyncListBody
+        loading={loading}
+        error={error}
+        onRetry={() => void load()}
+        isEmpty={bodyTypes.length === 0}
+        emptyMessage="No body types to show right now."
+        skeleton={
+          <TileGridSkeleton
+            className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4"
+            aria-label="Loading body types"
           />
-        ))}
-      </motion.div>
+        }
+      >
+        <motion.div
+          initial="hidden"
+          animate="visible"
+          variants={staggerContainer({
+            staggerChildren: prefersReducedMotion ? 0 : 0.06,
+          })}
+          className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4"
+        >
+          {bodyTypes.map((body) => (
+            <BodyTile
+              key={body.id}
+              body={body}
+              reduced={!!prefersReducedMotion}
+            />
+          ))}
+        </motion.div>
+      </AsyncListBody>
     </motion.section>
   );
 }

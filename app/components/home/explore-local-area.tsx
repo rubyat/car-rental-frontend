@@ -2,9 +2,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ChevronsRight, ImageIcon, type LucideIcon } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { ArrowRight, ChevronsRight, ImageIcon } from "lucide-react";
 import { motion, useReducedMotion, type Variants } from "motion/react";
 
+import { getExploreArea, type ExploreAreaData, type ExploreAreaCard } from "@/app/lib/api/explore-area";
+import { isApiError } from "@/app/lib/api/errors";
+import { AsyncListBody } from "@/app/components/shared/async-list-body";
 import {
   IN_VIEW_ONCE,
   cardHover,
@@ -19,65 +23,13 @@ const INSTANT: Variants = {
   visible: { opacity: 1, transition: { duration: 0.001 } },
 };
 
-type Story = {
-  date: string;
-  title: string;
-  description: string;
-  image: string;
-  badge: LucideIcon;
-};
-
-const FEATURED: Story = {
-  date: "Sep 08, 2024",
-  title: "Weekend Escapes — Save up to 35% on premium SUV rentals",
-  description:
-    "Pack the family, point the wheels north, and chase the long way home. Our most popular SUVs are now available with extended-mileage packages and free second-driver add-ons across every Atlanta pickup point — perfect for the season's first long-haul road trip.",
-  image: "/car/car-image-1.png",
-  badge: ImageIcon,
-};
-
-const STORIES: Story[] = [
-  {
-    date: "Sep 08, 2024",
-    title: "City Tours — Compact rentals from $20 a day",
-    description:
-      "Nimble, fuel-efficient picks for downtown driving and tight parking.",
-    image: "/car/car-image-2.png",
-    badge: ImageIcon,
-  },
-  {
-    date: "Sep 08, 2024",
-    title: "Coastal Drives — Convertibles up to 25% off midweek",
-    description:
-      "Open-air rentals with unlimited mileage on every shoreline route.",
-    image: "/car/car-image-3.png",
-    badge: ImageIcon,
-  },
-  {
-    date: "Sep 08, 2024",
-    title: "Five Best Day Trips Within Two Hours of the City",
-    description:
-      "Our concierge team's hand-picked itineraries, refreshed each week.",
-    image: "/car/car-image-4.png",
-    badge: ImageIcon,
-  },
-  {
-    date: "Sep 08, 2024",
-    title: "Mountain Routes — Rugged 4×4s save up to 25%",
-    description:
-      "All-weather tires, roof racks, and roadside assistance included.",
-    image: "/car/car-image-5.png",
-    badge: ImageIcon,
-  },
-];
-
-function BadgeChip({ Icon }: { Icon: LucideIcon }) {
+function BadgeChip() {
   return (
     <span
       aria-hidden
       className="grid place-items-center w-9 h-9 rounded-full bg-primary text-white shadow-[0_6px_18px_-8px_rgba(0,0,0,0.55)] ring-1 ring-white/10"
     >
-      <Icon size={15} strokeWidth={1.8} />
+      <ImageIcon size={15} strokeWidth={1.8} />
     </span>
   );
 }
@@ -94,7 +46,7 @@ function StoryArrow() {
   );
 }
 
-function FeaturedCard({ story, reduced }: { story: Story; reduced: boolean }) {
+function FeaturedCard({ card, reduced }: { card: ExploreAreaCard; reduced: boolean }) {
   return (
     <motion.article
       variants={reduced ? INSTANT : fadeUpIn}
@@ -112,27 +64,27 @@ function FeaturedCard({ story, reduced }: { story: Story; reduced: boolean }) {
             className="absolute inset-0"
           >
             <Image
-              src={story.image}
-              alt={story.title}
+              src={card.imageUrl}
+              alt={card.title}
               fill
               sizes="(min-width: 1024px) 50vw, 100vw"
               className="object-cover"
             />
           </motion.div>
           <div className="absolute top-4 right-4">
-            <BadgeChip Icon={story.badge} />
+            <BadgeChip />
           </div>
         </div>
 
         <div className="flex flex-1 flex-col p-6 sm:p-7 lg:p-8">
           <p className="text-[12px] uppercase tracking-[0.14em] text-foreground/45">
-            {story.date}
+            {card.date}
           </p>
           <h3 className="mt-3 text-[20px] sm:text-[22px] lg:text-[24px] font-bold tracking-tight text-foreground leading-snug">
-            {story.title}
+            {card.title}
           </h3>
-          <p className="mt-4 text-[14px] sm:text-[15px] text-foreground/60 leading-[1.7] max-w-prose">
-            {story.description}
+          <p className="mt-4 text-[14px] sm:text-[15px] text-foreground/60 leading-[1.7] max-w-prose line-clamp-4">
+            {card.description}
           </p>
           <div className="mt-auto pt-6 flex items-center justify-between">
             <Link
@@ -149,7 +101,7 @@ function FeaturedCard({ story, reduced }: { story: Story; reduced: boolean }) {
   );
 }
 
-function StoryCard({ story, reduced }: { story: Story; reduced: boolean }) {
+function StoryCard({ card, reduced }: { card: ExploreAreaCard; reduced: boolean }) {
   return (
     <motion.article
       variants={reduced ? INSTANT : fadeUpIn}
@@ -167,27 +119,27 @@ function StoryCard({ story, reduced }: { story: Story; reduced: boolean }) {
             className="absolute inset-0"
           >
             <Image
-              src={story.image}
-              alt={story.title}
+              src={card.imageUrl}
+              alt={card.title}
               fill
               sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
               className="object-cover"
             />
           </motion.div>
           <div className="absolute top-3 right-3">
-            <BadgeChip Icon={story.badge} />
+            <BadgeChip />
           </div>
         </div>
 
         <div className="flex flex-1 flex-col p-5 sm:p-5">
           <p className="text-[11px] uppercase tracking-[0.14em] text-foreground/45">
-            {story.date}
+            {card.date}
           </p>
           <h3 className="mt-2 text-[15px] sm:text-[16px] font-bold tracking-tight text-foreground leading-snug">
-            {story.title}
+            {card.title}
           </h3>
           <p className="mt-2 text-[13px] text-foreground/60 leading-[1.6] line-clamp-3">
-            {story.description}
+            {card.description}
           </p>
           <div className="mt-auto pt-4 flex items-center justify-end">
             <StoryArrow />
@@ -198,9 +150,49 @@ function StoryCard({ story, reduced }: { story: Story; reduced: boolean }) {
   );
 }
 
+function GridSkeleton() {
+  return (
+    <div className="mt-10 grid grid-cols-1 lg:grid-cols-4 lg:grid-rows-2 gap-5 sm:gap-6 animate-pulse">
+      <div className="lg:col-span-2 lg:row-span-2 rounded-3xl bg-foreground/8 min-h-100" />
+      {[1, 2, 3, 4].map((i) => (
+        <div key={i} className="rounded-3xl bg-foreground/8 min-h-50" />
+      ))}
+    </div>
+  );
+}
+
 export default function ExploreLocalArea() {
   const prefersReducedMotion = useReducedMotion();
   const pick = (v: Variants) => (prefersReducedMotion ? INSTANT : v);
+
+  const [data, setData] = useState<ExploreAreaData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      setData(await getExploreArea());
+    } catch (e) {
+      setError(
+        isApiError(e)
+          ? e.message
+          : e instanceof Error
+            ? e.message
+            : "Could not load content. Please try again.",
+      );
+      setData(null);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const [featured, ...rest] = data?.cards ?? [];
 
   return (
     <section
@@ -224,34 +216,45 @@ export default function ExploreLocalArea() {
             id="explore-local-area-heading"
             className="text-[26px] sm:text-[30px] lg:text-[40px] font-bold tracking-tight text-foreground leading-tight"
           >
-            Explore the local area
+            {data?.heading ?? "Explore the local area"}
           </h2>
           <p className="mt-3 text-[13px] sm:text-[14px] text-foreground/60 leading-relaxed">
-            Hand-picked drives, seasonal offers, and local guides — curated by our
-            <br className="hidden sm:block" />
-            concierge team to help you make every trip count.
+            {data?.subtitle ?? "Hand-picked drives, seasonal offers, and local guides — curated by our concierge team to help you make every trip count."}
           </p>
         </motion.div>
 
-        <motion.div
-          variants={staggerContainer({
-            staggerChildren: prefersReducedMotion ? 0 : 0.08,
-            delayChildren: prefersReducedMotion ? 0 : 0.05,
-          })}
-          className="mt-10 sm:mt-12 grid grid-cols-1 lg:grid-cols-4 lg:grid-rows-2 gap-5 sm:gap-6 lg:auto-rows-fr"
+        <AsyncListBody
+          loading={loading}
+          error={error}
+          onRetry={() => void load()}
+          isEmpty={!data || data.cards.length === 0}
+          emptyMessage="No stories to show right now."
+          skeleton={<GridSkeleton />}
         >
-          <div className="lg:col-span-2 lg:row-span-2">
-            <FeaturedCard story={FEATURED} reduced={!!prefersReducedMotion} />
-          </div>
-
-          {STORIES.map((story, i) => (
-            <StoryCard
-              key={`${story.title}-${i}`}
-              story={story}
-              reduced={!!prefersReducedMotion}
-            />
-          ))}
-        </motion.div>
+          <motion.div
+            key={data ? "loaded" : "empty"}
+            initial="hidden"
+            animate="visible"
+            variants={staggerContainer({
+              staggerChildren: prefersReducedMotion ? 0 : 0.08,
+              delayChildren: prefersReducedMotion ? 0 : 0.05,
+            })}
+            className="mt-10 sm:mt-12 grid grid-cols-1 lg:grid-cols-4 lg:grid-rows-2 gap-5 sm:gap-6 lg:auto-rows-fr"
+          >
+            {featured && (
+              <div className="lg:col-span-2 lg:row-span-2">
+                <FeaturedCard card={featured} reduced={!!prefersReducedMotion} />
+              </div>
+            )}
+            {rest.map((card) => (
+              <StoryCard
+                key={card.id}
+                card={card}
+                reduced={!!prefersReducedMotion}
+              />
+            ))}
+          </motion.div>
+        </AsyncListBody>
 
         <motion.div
           variants={pick(fadeUpIn)}

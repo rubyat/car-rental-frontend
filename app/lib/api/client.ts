@@ -3,7 +3,9 @@ import { ApiError, mapStatusToMessage, type ApiErrorBody } from "./errors";
 const JSON_MIME = "application/json";
 
 /** Matches `.env.example` — used when `NEXT_PUBLIC_API_URL` is unset (e.g. new clone). */
-const DEFAULT_API_BASE = "https://apicar.chaardik.com/api/v1";
+// const DEFAULT_API_BASE = "https://apicar.chaardik.com/api/v1";
+
+const DEFAULT_API_BASE = "http://webapps.mis.digital/test/car/api/v1";
 
 function getBaseUrl(): string {
   const base = (process.env.NEXT_PUBLIC_API_URL || DEFAULT_API_BASE).trim();

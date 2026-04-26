@@ -1,8 +1,13 @@
 "use client";
 
-import { Sparkles, Wallet, BadgeCheck, type LucideIcon } from "lucide-react";
+import Image from "next/image";
+import { useCallback, useEffect, useState } from "react";
+import { Sparkles } from "lucide-react";
 import { motion, useReducedMotion, type Variants } from "motion/react";
 
+import { getServiceBenefits, type ServiceBenefitsData } from "@/app/lib/api/service-benefits";
+import { isApiError } from "@/app/lib/api/errors";
+import { AsyncListBody } from "@/app/components/shared/async-list-body";
 import {
   IN_VIEW_ONCE,
   fadeUpIn,
@@ -14,44 +19,31 @@ const INSTANT: Variants = {
   visible: { opacity: 1, transition: { duration: 0.001 } },
 };
 
-type Benefit = {
-  icon: LucideIcon;
+function BenefitCard({
+  title,
+  description,
+  iconUrl,
+}: {
   title: string;
   description: string;
-};
-
-const BENEFITS: Benefit[] = [
-  {
-    icon: Sparkles,
-    title: "Quality Choice",
-    description:
-      "We offer a wide range of high-quality vehicles to choose from, including luxury cars, SUVs, vans, and more.",
-  },
-  {
-    icon: Wallet,
-    title: "Affordable Prices",
-    description:
-      "Our rental rates are highly competitive and affordable, allowing our customers to enjoy their trips without breaking the bank.",
-  },
-  {
-    icon: BadgeCheck,
-    title: "Convenient Online Booking",
-    description:
-      "With our easy-to-use online booking system, customers can quickly and conveniently reserve their rental car from anywhere, anytime.",
-  },
-  {
-    icon: Sparkles,
-    title: "Flexible Rental Terms",
-    description:
-      "We offer flexible rental terms to accommodate our customers' needs, whether they require a car for a day, a week, or even longer.",
-  }
-];
-
-function BenefitCard({ icon: Icon, title, description }: Benefit) {
+  iconUrl: string;
+}) {
   return (
     <div className="flex flex-col items-center text-center px-2 sm:px-4">
       <div className="grid place-items-center w-12 h-12 rounded-full bg-white text-secondary">
-        <Icon size={20} strokeWidth={1.8} />
+        {iconUrl ? (
+          <div className="relative w-5 h-5">
+            <Image
+              src={iconUrl}
+              alt=""
+              fill
+              className="object-contain"
+              sizes="20px"
+            />
+          </div>
+        ) : (
+          <Sparkles size={20} strokeWidth={1.8} />
+        )}
       </div>
       <h3 className="mt-5 text-[15px] sm:text-[16px] font-semibold text-white">
         {title}
@@ -63,9 +55,51 @@ function BenefitCard({ icon: Icon, title, description }: Benefit) {
   );
 }
 
+function CardsSkeleton() {
+  return (
+    <div className="mt-12 grid grid-cols-1 sm:grid-cols-4 gap-10 sm:gap-6 animate-pulse">
+      {[1, 2, 3, 4].map((i) => (
+        <div key={i} className="flex flex-col items-center gap-3">
+          <div className="w-12 h-12 rounded-full bg-white/10" />
+          <div className="h-4 w-24 rounded bg-white/10" />
+          <div className="h-3 w-32 rounded bg-white/10" />
+          <div className="h-3 w-28 rounded bg-white/10" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function ServiceBenefits() {
   const prefersReducedMotion = useReducedMotion();
   const pick = (v: Variants) => (prefersReducedMotion ? INSTANT : v);
+
+  const [data, setData] = useState<ServiceBenefitsData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      setData(await getServiceBenefits());
+    } catch (e) {
+      setError(
+        isApiError(e)
+          ? e.message
+          : e instanceof Error
+            ? e.message
+            : "Could not load content. Please try again.",
+      );
+      setData(null);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
 
   return (
     <section
@@ -89,28 +123,43 @@ export default function ServiceBenefits() {
             id="service-benefits-heading"
             className="text-[26px] sm:text-[30px] lg:text-[36px] font-bold tracking-tight leading-tight"
           >
-            Our Services & Benefits
+            {data?.heading ?? "Our Services & Benefits"}
           </h2>
           <p className="mt-4 text-[13px] sm:text-[14px] text-white/70 leading-relaxed">
-            To make renting easy and hassle-free, we provide a variety of services and advantages. We
-            <br className="hidden sm:block" />
-            have you covered with a variety of vehicles and flexible rental terms.
+            {data?.subtitle ?? "To make renting easy and hassle-free, we provide a variety of services and advantages."}
           </p>
         </motion.div>
 
-        <motion.div
-          variants={staggerContainer({
-            staggerChildren: prefersReducedMotion ? 0 : 0.1,
-            delayChildren: prefersReducedMotion ? 0 : 0.05,
-          })}
-          className="mt-12 sm:mt-14 lg:mt-16 grid grid-cols-1 sm:grid-cols-4 gap-10 sm:gap-6"
+        <AsyncListBody
+          loading={loading}
+          error={error}
+          onRetry={() => void load()}
+          isEmpty={!data || data.items.length === 0}
+          emptyMessage="No benefits to show right now."
+          emptyClassName="text-center text-[14px] text-white/60 mt-12"
+          skeleton={<CardsSkeleton />}
         >
-          {BENEFITS.map((b) => (
-            <motion.div key={b.title} variants={pick(fadeUpIn)}>
-              <BenefitCard {...b} />
-            </motion.div>
-          ))}
-        </motion.div>
+          <motion.div
+            key={data ? "loaded" : "empty"}
+            initial="hidden"
+            animate="visible"
+            variants={staggerContainer({
+              staggerChildren: prefersReducedMotion ? 0 : 0.1,
+              delayChildren: prefersReducedMotion ? 0 : 0.05,
+            })}
+            className="mt-12 sm:mt-14 lg:mt-16 grid grid-cols-1 sm:grid-cols-4 gap-10 sm:gap-6"
+          >
+            {data?.items.map((item) => (
+              <motion.div key={item.id} variants={pick(fadeUpIn)}>
+                <BenefitCard
+                  title={item.title}
+                  description={item.description}
+                  iconUrl={item.iconUrl}
+                />
+              </motion.div>
+            ))}
+          </motion.div>
+        </AsyncListBody>
       </motion.div>
     </section>
   );
