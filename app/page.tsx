@@ -1,5 +1,6 @@
 import Hero from "./components/home/Hero";
 import BookingBar from "./components/home/BookingBar";
+import { getHomePage } from "./lib/api/home-page";
 import RentByBrand from "./components/home/RentByBrand";
 import RentByBody from "./components/home/RentByBody";
 import CarCollection from "./components/home/car-collection";
@@ -12,11 +13,13 @@ import Faq from "./components/home/faq";
 import Blog from "./components/home/blog";
 import Testimonial from "./components/home/testimonial";
 
-export default function Home() {
+export default async function Home() {
+  const homePage = await getHomePage();
+
   return (
     <>
       <main className="bg-white">
-        <Hero />
+        <Hero title={homePage.heroTitle} imageUrl={homePage.heroImageUrl} />
         <BookingBar />
         <RentByBrand />
         <RentByBody />

@@ -18,6 +18,18 @@ const INSTANT: Variants = {
   visible: { opacity: 1, transition: { duration: 0.001 } },
 };
 
+/** Splits a title string into two roughly equal lines by word count. */
+function splitTitle(title: string): [string, string] {
+  const words = title.trim().split(/\s+/);
+  const mid = Math.ceil(words.length / 2);
+  return [words.slice(0, mid).join(" "), words.slice(mid).join(" ")];
+}
+
+type HeroProps = {
+  title: string;
+  imageUrl: string;
+};
+
 const STREAKS = [
   { top: "22%", width: 140, duration: 2.4, delay: 0.2, opacity: 0.28 },
   { top: "38%", width: 90, duration: 3.1, delay: 1.1, opacity: 0.18 },
@@ -26,9 +38,10 @@ const STREAKS = [
   { top: "82%", width: 70, duration: 2.2, delay: 2.3, opacity: 0.15 },
 ] as const;
 
-export default function Hero() {
+export default function Hero({ title, imageUrl }: HeroProps) {
   const prefersReducedMotion = useReducedMotion();
   const pick = (v: Variants) => (prefersReducedMotion ? INSTANT : v);
+  const [line1, line2] = splitTitle(title);
 
   return (
     <motion.section
@@ -52,21 +65,12 @@ export default function Hero() {
         aria-hidden
       >
         <Image
-          src="/hero-bg-mobile.png"
+          src={imageUrl}
           alt=""
           fill
           priority
           sizes="100vw"
-          className="object-cover object-center pointer-events-none select-none sm:hidden"
-          unoptimized
-        />
-        <Image
-          src="/hero-bg.png"
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          className="hidden sm:block object-cover object-center pointer-events-none select-none"
+          className="object-cover object-center pointer-events-none select-none"
           unoptimized
         />
       </motion.div>
@@ -162,11 +166,13 @@ export default function Hero() {
           className="font-bold tracking-tight text-white text-[28px] sm:text-[36px] lg:text-[56px] leading-[1.1] max-w-4xl"
         >
           <motion.span variants={pick(fadeUp)} className="block">
-            Discover the world on wheels
+            {line1}
           </motion.span>
-          <motion.span variants={pick(fadeUp)} className="block">
-            with our car rental service
-          </motion.span>
+          {line2 && (
+            <motion.span variants={pick(fadeUp)} className="block">
+              {line2}
+            </motion.span>
+          )}
         </motion.h1>
 
         {/* <motion.div
