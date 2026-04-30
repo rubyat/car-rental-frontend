@@ -19,6 +19,11 @@ const INSTANT: Variants = {
   visible: { opacity: 1, transition: { duration: 0.001 } },
 };
 
+const STAGGER_OUTER = staggerContainer({ staggerChildren: 0.07 });
+const STAGGER_OUTER_REDUCED = staggerContainer({ staggerChildren: 0 });
+const STAGGER_INNER = staggerContainer({ staggerChildren: 0.07, delayChildren: 0.05 });
+const STAGGER_INNER_REDUCED = staggerContainer({ staggerChildren: 0, delayChildren: 0 });
+
 type BrandCarListingProps = {
   brandName: string;
   cars: BrandCarCard[];
@@ -80,6 +85,7 @@ function CarCard({ car, reduced }: { car: BrandCarCard; reduced: boolean }) {
             </span>
             <button
               type="button"
+              aria-label={`Book ${car.name}`}
               className="rounded-xl bg-primary px-4 py-2 text-[13px] font-semibold text-white transition-opacity hover:opacity-80"
             >
               Book now
@@ -104,7 +110,7 @@ export function BrandCarListing({ brandName, cars }: BrandCarListingProps) {
         initial="hidden"
         whileInView="visible"
         viewport={IN_VIEW_ONCE}
-        variants={staggerContainer({ staggerChildren: reduced ? 0 : 0.07 })}
+        variants={reduced ? STAGGER_OUTER_REDUCED : STAGGER_OUTER}
         className="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10"
       >
         <motion.h2
@@ -124,7 +130,7 @@ export function BrandCarListing({ brandName, cars }: BrandCarListingProps) {
           </motion.p>
         ) : (
           <motion.div
-            variants={staggerContainer({ staggerChildren: reduced ? 0 : 0.07, delayChildren: reduced ? 0 : 0.05 })}
+            variants={reduced ? STAGGER_INNER_REDUCED : STAGGER_INNER}
             className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
           >
             {cars.map((car) => (
