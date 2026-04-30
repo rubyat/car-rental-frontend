@@ -2,10 +2,15 @@
 "use client";
 
 import Image from "next/image";
-import { motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion, type Variants } from "motion/react";
 
 import type { BrandPageData } from "@/app/lib/data/brands";
 import { IN_VIEW_ONCE, fadeUpIn, staggerContainer } from "@/app/lib/motion";
+
+const INSTANT: Variants = {
+  hidden: { opacity: 0 },
+  visible: { opacity: 1, transition: { duration: 0.001 } },
+};
 
 type BrandHeroProps = {
   brand: BrandPageData;
@@ -44,13 +49,14 @@ export function BrandHero({ brand }: BrandHeroProps) {
       >
         {/* Logo */}
         <motion.div
-          variants={reduced ? { hidden: { opacity: 0 }, visible: { opacity: 1, transition: { duration: 0.001 } } } : fadeUpIn}
+          variants={reduced ? INSTANT : fadeUpIn}
           className="relative h-14 w-20 sm:h-16 sm:w-24"
         >
           <Image
             src={brand.logoSrc}
             alt={`${brand.name} logo`}
             fill
+            priority
             className="object-contain"
             unoptimized
           />
@@ -58,7 +64,7 @@ export function BrandHero({ brand }: BrandHeroProps) {
 
         {/* Tagline */}
         <motion.p
-          variants={reduced ? { hidden: { opacity: 0 }, visible: { opacity: 1, transition: { duration: 0.001 } } } : fadeUpIn}
+          variants={reduced ? INSTANT : fadeUpIn}
           className="mt-6 text-[12px] font-medium tracking-[0.2em] text-white/70 uppercase"
         >
           {brand.tagline}
@@ -67,7 +73,7 @@ export function BrandHero({ brand }: BrandHeroProps) {
         {/* Heading */}
         <motion.h1
           id="brand-hero-heading"
-          variants={reduced ? { hidden: { opacity: 0 }, visible: { opacity: 1, transition: { duration: 0.001 } } } : fadeUpIn}
+          variants={reduced ? INSTANT : fadeUpIn}
           className="mt-3 text-[40px] sm:text-[56px] lg:text-[72px] font-bold uppercase tracking-tight leading-[1.0]"
         >
           {brand.name}
@@ -75,7 +81,7 @@ export function BrandHero({ brand }: BrandHeroProps) {
 
         {/* Description */}
         <motion.p
-          variants={reduced ? { hidden: { opacity: 0 }, visible: { opacity: 1, transition: { duration: 0.001 } } } : fadeUpIn}
+          variants={reduced ? INSTANT : fadeUpIn}
           className="mt-5 max-w-lg text-[14px] sm:text-[15px] text-white/70 leading-[1.7]"
         >
           {brand.description}
