@@ -35,7 +35,7 @@ function BrandTile({
       className="flex flex-col items-center"
     >
       <Link
-        href={`/?brand=${encodeURIComponent(brand.slug)}`}
+        href={`/brands/${brand.slug}`}
         className="w-full"
       >
         <motion.div
