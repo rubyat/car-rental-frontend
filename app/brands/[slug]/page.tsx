@@ -5,7 +5,7 @@ import { BrandHero } from "@/app/components/brands/brand-hero";
 import { BrandCarListing } from "@/app/components/brands/brand-car-listing";
 
 type BrandPageProps = {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 };
 
 /** Required for static export — tells Next.js which slugs to pre-render */
@@ -13,8 +13,9 @@ export function generateStaticParams() {
   return BRAND_SLUGS.map((slug) => ({ slug }));
 }
 
-export default function BrandPage({ params }: BrandPageProps) {
-  const brand = BRAND_PAGE_DATA[params.slug];
+export default async function BrandPage({ params }: BrandPageProps) {
+  const { slug } = await params;
+  const brand = BRAND_PAGE_DATA[slug];
 
   if (!brand) {
     return (
@@ -23,7 +24,7 @@ export default function BrandPage({ params }: BrandPageProps) {
           Brand not found
         </h1>
         <p className="mt-3 text-[14px] text-foreground/55">
-          We couldn&apos;t find a brand matching &quot;{params.slug}&quot;.
+          We couldn&apos;t find a brand matching &quot;{slug}&quot;.
         </p>
         <a
           href="/"
