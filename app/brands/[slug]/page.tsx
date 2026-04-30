@@ -9,8 +9,6 @@ type BrandPageProps = {
   params: { slug: string };
 };
 
-export const dynamicParams = false;
-
 /** Required for static export — tells Next.js which slugs to pre-render */
 export function generateStaticParams() {
   return BRAND_SLUGS.map((slug) => ({ slug }));
