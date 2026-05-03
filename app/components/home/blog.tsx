@@ -4,7 +4,7 @@ import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { motion, useReducedMotion, type Variants } from "motion/react";
 
-import { BLOG_COPY, BLOG_POSTS, type BlogPost } from "@/app/lib/data/blog";
+import { BLOG_COPY, type BlogPost } from "@/app/lib/data/blog";
 import {
   IN_VIEW_ONCE,
   cardHover,
@@ -25,7 +25,13 @@ const SIZE_CLASSES: Record<BlogPost["size"], string> = {
   standard: "lg:col-span-3",
 };
 
-function MetaRow({ post, tone = "muted" }: { post: BlogPost; tone?: "muted" | "light" }) {
+function MetaRow({
+  post,
+  tone = "muted",
+}: {
+  post: BlogPost;
+  tone?: "muted" | "light";
+}) {
   const base = tone === "light" ? "text-white/75" : "text-foreground/55";
   const dot = tone === "light" ? "bg-white/50" : "bg-foreground/30";
   return (
@@ -77,7 +83,11 @@ function FeaturedTile({ post, reduced }: { post: BlogPost; reduced: boolean }) {
           </p>
           <span className="mt-2 inline-flex items-center gap-2 text-[13px] font-medium text-white">
             Read the story
-            <ArrowUpRight size={16} strokeWidth={2} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            <ArrowUpRight
+              size={16}
+              strokeWidth={2}
+              className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+            />
           </span>
         </div>
       </motion.a>
@@ -119,7 +129,11 @@ function TallTile({ post, reduced }: { post: BlogPost; reduced: boolean }) {
           </h3>
           <span className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-white/90">
             Read more
-            <ArrowUpRight size={14} strokeWidth={2} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            <ArrowUpRight
+              size={14}
+              strokeWidth={2}
+              className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+            />
           </span>
         </div>
       </motion.a>
@@ -131,40 +145,44 @@ function WideTile({ post, reduced }: { post: BlogPost; reduced: boolean }) {
   return (
     <motion.article
       variants={reduced ? INSTANT : fadeUpIn}
-      className={`group overflow-hidden rounded-3xl border border-black/8 bg-white ${SIZE_CLASSES.wide}`}
+      className={`group relative overflow-hidden rounded-3xl bg-primary text-white ${SIZE_CLASSES.wide}`}
     >
       <motion.a
         href={post.href}
         variants={reduced ? undefined : cardHover}
         initial="rest"
         whileHover={reduced ? undefined : "hover"}
-        className="flex h-full flex-col sm:flex-row"
+        className="relative flex h-full min-h-70 flex-col justify-end"
       >
-        <div className="relative h-48 w-full shrink-0 overflow-hidden sm:h-auto sm:w-44">
-          <motion.div
-            variants={reduced ? undefined : cardImageHover}
-            className="absolute inset-0"
-          >
-            <Image
-              src={post.image}
-              alt=""
-              fill
-              sizes="(min-width: 1024px) 20vw, 100vw"
-              className="object-cover"
-            />
-          </motion.div>
-        </div>
-        <div className="flex flex-1 flex-col gap-3 p-6">
-          <MetaRow post={post} />
-          <h3 className="text-[17px] font-semibold leading-snug text-foreground sm:text-[18px]">
+        <motion.div
+          variants={reduced ? undefined : cardImageHover}
+          className="absolute inset-0"
+        >
+          <Image
+            src={post.image}
+            alt=""
+            fill
+            sizes="(min-width: 1024px) 45vw, 100vw"
+            className="object-cover"
+          />
+        </motion.div>
+        <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/40 to-black/10" />
+
+        <div className="relative z-10 flex flex-col gap-3 p-6 sm:p-7">
+          <MetaRow post={post} tone="light" />
+          <h3 className="max-w-[32ch] text-[17px] font-semibold leading-snug text-white sm:text-[18px]">
             {post.title}
           </h3>
-          <p className="text-[13px] leading-relaxed text-foreground/60">
+          <p className="max-w-[52ch] text-[13px] leading-relaxed text-white/75">
             {post.excerpt}
           </p>
-          <span className="mt-auto inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground">
+          <span className="mt-2 inline-flex items-center gap-1.5 text-[13px] font-medium text-white">
             Read more
-            <ArrowUpRight size={14} strokeWidth={2} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            <ArrowUpRight
+              size={14}
+              strokeWidth={2}
+              className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+            />
           </span>
         </div>
       </motion.a>
@@ -176,37 +194,41 @@ function StandardTile({ post, reduced }: { post: BlogPost; reduced: boolean }) {
   return (
     <motion.article
       variants={reduced ? INSTANT : fadeUpIn}
-      className={`group overflow-hidden rounded-3xl border border-black/8 bg-white ${SIZE_CLASSES.standard}`}
+      className={`group relative overflow-hidden rounded-3xl bg-primary text-white ${SIZE_CLASSES.standard}`}
     >
       <motion.a
         href={post.href}
         variants={reduced ? undefined : cardHover}
         initial="rest"
         whileHover={reduced ? undefined : "hover"}
-        className="flex h-full flex-col"
+        className="relative flex h-full min-h-60 flex-col justify-end"
       >
-        <div className="relative aspect-[5/2] w-full overflow-hidden">
-          <motion.div
-            variants={reduced ? undefined : cardImageHover}
-            className="absolute inset-0"
-          >
-            <Image
-              src={post.image}
-              alt=""
-              fill
-              sizes="(min-width: 1024px) 22vw, 100vw"
-              className="object-cover"
-            />
-          </motion.div>
-        </div>
-        <div className="flex flex-1 flex-col gap-3 p-5">
-          <MetaRow post={post} />
-          <h3 className="text-[16px] font-semibold leading-snug text-foreground">
+        <motion.div
+          variants={reduced ? undefined : cardImageHover}
+          className="absolute inset-0"
+        >
+          <Image
+            src={post.image}
+            alt=""
+            fill
+            sizes="(min-width: 1024px) 22vw, 100vw"
+            className="object-cover"
+          />
+        </motion.div>
+        <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/40 to-black/10" />
+
+        <div className="relative z-10 flex flex-col gap-3 p-5 sm:p-6">
+          <MetaRow post={post} tone="light" />
+          <h3 className="max-w-[22ch] text-[16px] font-semibold leading-snug text-white">
             {post.title}
           </h3>
-          <span className="mt-auto inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground">
+          <span className="mt-2 inline-flex items-center gap-1.5 text-[13px] font-medium text-white">
             Read more
-            <ArrowUpRight size={14} strokeWidth={2} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            <ArrowUpRight
+              size={14}
+              strokeWidth={2}
+              className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+            />
           </span>
         </div>
       </motion.a>
@@ -228,7 +250,7 @@ function BlogTile({ post, reduced }: { post: BlogPost; reduced: boolean }) {
   }
 }
 
-export default function Blog() {
+export default function Blog({ posts }: { posts: BlogPost[] }) {
   const prefersReducedMotion = useReducedMotion();
   const reduced = !!prefersReducedMotion;
   const pick = (v: Variants) => (reduced ? INSTANT : v);
@@ -248,7 +270,6 @@ export default function Blog() {
           variants={pick(fadeUpIn)}
           className="mx-auto max-w-2xl text-center"
         >
-         
           <h2
             id={BLOG_COPY.headingId}
             className="mt-4 text-[26px] sm:text-[30px] lg:text-[40px] font-bold tracking-tight text-foreground leading-tight"
@@ -267,11 +288,10 @@ export default function Blog() {
           })}
           className="mt-10 grid grid-cols-1 gap-5 sm:mt-12 sm:grid-cols-2 sm:gap-6 lg:grid-cols-12 lg:auto-rows-[minmax(220px,auto)]"
         >
-          {BLOG_POSTS.map((post) => (
+          {posts.map((post) => (
             <BlogTile key={post.id} post={post} reduced={reduced} />
           ))}
         </motion.div>
-
       </motion.div>
     </section>
   );

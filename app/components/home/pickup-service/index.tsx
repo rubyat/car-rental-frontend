@@ -10,9 +10,9 @@ import {
   type Variants,
 } from "motion/react";
 
-import {
-  PICKUP_SERVICE_SECTION,
-  PICKUP_SERVICE_SLIDES,
+import type {
+  PickupServiceFeature,
+  PickupServiceSlide,
 } from "@/app/lib/data/pickup-service";
 import { IN_VIEW_ONCE, fadeUpIn, staggerContainer } from "@/app/lib/motion";
 
@@ -24,19 +24,21 @@ const INSTANT: Variants = {
   visible: { opacity: 1, transition: { duration: 0.001 } },
 };
 
-export default function PickupService() {
+type PickupServiceProps = {
+  slides: PickupServiceSlide[];
+  features: PickupServiceFeature[];
+};
+
+export default function PickupService({ slides, features }: PickupServiceProps) {
   const prefersReducedMotion = useReducedMotion();
   const pickVariant = (v: Variants): Variants =>
     prefersReducedMotion ? INSTANT : v;
   const [activeIndex, setActiveIndex] = useState(0);
 
-  const slide = PICKUP_SERVICE_SLIDES[activeIndex];
+  const slide = slides[activeIndex];
 
   return (
-    <section
-      aria-labelledby={PICKUP_SERVICE_SECTION.headingId}
-      className="bg-tertiary"
-    >
+    <section aria-label="Pickup Service" className="bg-tertiary">
       <motion.div
         initial="hidden"
         whileInView="visible"
@@ -46,12 +48,9 @@ export default function PickupService() {
         })}
         className="mx-auto w-full py-16 sm:py-20 lg:py-24"
       >
-        <h2 id={PICKUP_SERVICE_SECTION.headingId} className="sr-only">
-          {PICKUP_SERVICE_SECTION.srOnlyTitle}
-        </h2>
-
         <PickupDesktopCarousel
-          slides={PICKUP_SERVICE_SLIDES}
+          slides={slides}
+          features={features}
           activeIndex={activeIndex}
           onActiveIndexChange={setActiveIndex}
           slide={slide}
@@ -60,7 +59,8 @@ export default function PickupService() {
         />
 
         <PickupMobileCarousel
-          slides={PICKUP_SERVICE_SLIDES}
+          slides={slides}
+          features={features}
           slide={slide}
           onActiveIndexChange={setActiveIndex}
           prefersReducedMotion={prefersReducedMotion}

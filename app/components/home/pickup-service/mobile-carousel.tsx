@@ -8,6 +8,7 @@ import { Autoplay, EffectFade, Pagination } from "swiper/modules";
 
 import {
   PICKUP_SERVICE_CAROUSEL,
+  type PickupServiceFeature,
   type PickupServiceSlide,
 } from "@/app/lib/data/pickup-service";
 import { pickupFadeTransitionMs } from "@/app/lib/pickup-service/carousel";
@@ -16,6 +17,7 @@ import { PickupFeatureList } from "./feature-list";
 
 type PickupMobileCarouselProps = {
   slides: PickupServiceSlide[];
+  features: PickupServiceFeature[];
   slide: PickupServiceSlide;
   onActiveIndexChange: (index: number) => void;
   prefersReducedMotion: boolean | null;
@@ -24,6 +26,7 @@ type PickupMobileCarouselProps = {
 
 export function PickupMobileCarousel({
   slides,
+  features,
   slide,
   onActiveIndexChange,
   prefersReducedMotion,
@@ -60,11 +63,11 @@ export function PickupMobileCarousel({
           className="pickup-swiper h-full w-full"
         >
           {slides.map((s) => (
-            <SwiperSlide key={`m-${s.title}`}>
+            <SwiperSlide key={`m-${s.id}`}>
               <div className="relative h-full w-full">
                 <Image
-                  src={s.image}
-                  alt={s.title}
+                  src={s.image.url}
+                  alt={s.image.alt}
                   fill
                   sizes="100vw"
                   className="object-cover"
@@ -126,7 +129,7 @@ export function PickupMobileCarousel({
         variants={variants}
         className="mt-6 mx-5 sm:mx-8 rounded-2xl bg-white text-foreground shadow-[0_2px_10px_-6px_rgba(0,0,0,0.08)] ring-1 ring-foreground/5 p-6 sm:p-7"
       >
-        <PickupFeatureList />
+        <PickupFeatureList features={features} />
       </motion.aside>
     </motion.div>
   );

@@ -35,7 +35,7 @@ function BodyTile({
       className="flex flex-col items-center"
     >
       <Link
-        href={`/?bodyType=${encodeURIComponent(body.slug)}`}
+        href={`/body/${body.slug}`}
         className="w-full"
       >
         <motion.div

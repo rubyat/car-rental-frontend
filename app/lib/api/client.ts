@@ -22,6 +22,8 @@ async function parseJsonBody(response: Response): Promise<ApiErrorBody | null> {
   try {
     return JSON.parse(text) as ApiErrorBody;
   } catch {
+    // Raw HTML (e.g. PHP/server crash pages) must never surface as the error message.
+    if (text.trimStart().startsWith("<")) return null;
     return { message: text };
   }
 }

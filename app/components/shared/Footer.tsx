@@ -62,8 +62,20 @@ function YoutubeIcon(props: IconProps) {
   );
 }
 
-const LOCATIONS_COL_1 = ["Ajo", "Avondale", "Casa Grande", "Chandler", "Clifton"];
-const LOCATIONS_COL_2 = ["Douglas", "Flagstaff", "Florence", "Gila Bend", "Globe"];
+const LOCATIONS_COL_1: { name: string; href: string }[] = [
+  { name: "Ajo",        href: "/locations" },
+  { name: "Avondale",   href: "/locations" },
+  { name: "Casa Grande",href: "/locations" },
+  { name: "Chandler",   href: "/locations" },
+  { name: "Clifton",    href: "/locations" },
+];
+const LOCATIONS_COL_2: { name: string; href: string }[] = [
+  { name: "Douglas",  href: "/locations" },
+  { name: "Flagstaff",href: "/locations" },
+  { name: "Florence", href: "/locations" },
+  { name: "Gila Bend",href: "/locations" },
+  { name: "Globe",    href: "/locations" },
+];
 
 const NAVIGATION: { label: string; href: string }[] = [
   { label: "Home", href: "/" },
@@ -174,15 +186,15 @@ export default function Footer() {
             <div className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4">
               <ul className="space-y-4">
                 {LOCATIONS_COL_1.map((city) => (
-                  <LinkItem key={city} href="#">
-                    {city}
+                  <LinkItem key={city.name} href={city.href}>
+                    {city.name}
                   </LinkItem>
                 ))}
               </ul>
               <ul className="space-y-4">
                 {LOCATIONS_COL_2.map((city) => (
-                  <LinkItem key={city} href="#">
-                    {city}
+                  <LinkItem key={city.name} href={city.href}>
+                    {city.name}
                   </LinkItem>
                 ))}
               </ul>

@@ -1,47 +1,102 @@
-// app/brands/[slug]/page.tsx
+import { notFound } from "next/navigation";
 
-import { BRAND_PAGE_DATA, BRAND_SLUGS } from "@/app/lib/data/brands";
+import { getBrands } from "@/app/lib/api/brands";
+import {
+  GENERIC_HIGHLIGHTS,
+  buildGenericExperience,
+  buildGenericRentalShowcase,
+  type BrandCarCard,
+} from "@/app/lib/data/brands";
+import { cars as globalCars } from "@/app/lib/data";
 import { BrandHero } from "@/app/components/brands/brand-hero";
+import { AboutCarBrand } from "@/app/components/brands/about-car-brand";
+import { BrandHighlights } from "@/app/components/brands/brand-highlights";
+import { BrandExperienceSection } from "@/app/components/brands/brand-experience";
+import { RentalShowcase } from "@/app/components/brands/rental-showcase";
 import { BrandCarListing } from "@/app/components/brands/brand-car-listing";
-import Link from "next/link";
 
 type BrandPageProps = {
   params: Promise<{ slug: string }>;
 };
 
-/** Required for static export — tells Next.js which slugs to pre-render */
-export function generateStaticParams() {
-  return BRAND_SLUGS.map((slug) => ({ slug }));
+export async function generateStaticParams() {
+  try {
+    const brands = await getBrands();
+    return brands.map((b) => ({ slug: b.slug }));
+  } catch {
+    return [];
+  }
+}
+
+function globalCarsToBrandCards(slug: string): BrandCarCard[] {
+  return globalCars.map((car, i) => ({
+    id: `${slug}-global-${i}`,
+    name: car.name,
+    image: { url: car.image, alt: car.name },
+    pricePerDay: parseFloat(car.price),
+    transmission: car.transmission.toLowerCase().startsWith("auto")
+      ? "Automatic"
+      : "Manual",
+    seats: parseInt(car.seats) || 4,
+    category: car.category,
+    mileage: car.mileage,
+    fuel: car.fuel,
+  }));
 }
 
 export default async function BrandPage({ params }: BrandPageProps) {
   const { slug } = await params;
-  const brand = BRAND_PAGE_DATA[slug];
 
-  if (!brand) {
-    return (
-      <main className="flex min-h-screen flex-col items-center justify-center bg-white px-5 text-center">
-        <h1 className="text-[32px] font-bold tracking-tight text-foreground">
-          Brand not found
-        </h1>
-        <p className="mt-3 text-[14px] text-foreground/55">
-          We couldn&apos;t find a brand matching &quot;{slug}&quot;.
-        </p>
-        <Link
-          href="/"
-          className="mt-6 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-[13px] font-semibold text-white transition-opacity hover:opacity-80"
-          
-        >
-          Back to home
-        </Link>
-      </main>
-    );
+  let brand: { name: string; logoSrc: string } | null = null;
+  try {
+    const brands = await getBrands();
+    const found = brands.find((b) => b.slug === slug);
+    if (found) brand = { name: found.name, logoSrc: found.logoSrc };
+  } catch {
+    // API unreachable
   }
+
+  if (!brand) notFound();
+
+  const { name, logoSrc } = brand;
+
+  const hero = {
+    slug,
+    name,
+    heroTagline: "Explore the Fleet",
+    heroDescription: `Discover our handpicked ${name} vehicles — each one inspected, insured, and ready for your next journey.`,
+    logoSrc,
+    heroImage: { url: logoSrc, alt: `${name} vehicles` },
+    about: { tagline: "", description: "" },
+    highlights: GENERIC_HIGHLIGHTS,
+    experience: buildGenericExperience(name),
+    cars: [],
+  };
 
   return (
     <main>
-      <BrandHero brand={brand} />
-      <BrandCarListing brandName={brand.name} cars={brand.cars} />
+      {/* 1. Hero */}
+      <BrandHero brand={hero} />
+
+      {/* 6. Car listing grid */}
+      <BrandCarListing brandName={name} cars={globalCarsToBrandCards(slug)} />
+
+      {/* 2. About — "Drive a {name}" */}
+      <AboutCarBrand
+        name={name}
+        tagline="Quality you can count on"
+        description={`${name} has built a reputation for quality, performance, and dependability. Our rental fleet represents the very best of the brand — carefully selected to give you an outstanding experience behind the wheel.`}
+        description2={`Whether you're planning a city drive, a weekend escape, or a cross-country road trip, every ${name} in our collection comes fully insured and ready to go. Browse the models below and book in minutes.`}
+      />
+
+      {/* 3. Feature highlights */}
+      <BrandHighlights name={name} highlights={GENERIC_HIGHLIGHTS} />
+
+      {/* 4. Experience — "Live the {name} dream" */}
+      <BrandExperienceSection experience={buildGenericExperience(name)} />
+
+      {/* 5. Top rental models showcase */}
+      <RentalShowcase name={name} models={buildGenericRentalShowcase(name)} />
     </main>
   );
 }

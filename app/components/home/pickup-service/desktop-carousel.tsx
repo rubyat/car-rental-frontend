@@ -10,6 +10,7 @@ import { Autoplay, EffectFade, Pagination } from "swiper/modules";
 
 import {
   PICKUP_SERVICE_CAROUSEL,
+  type PickupServiceFeature,
   type PickupServiceSlide,
 } from "@/app/lib/data/pickup-service";
 import {
@@ -22,6 +23,7 @@ import { PickupFeatureList } from "./feature-list";
 
 type PickupDesktopCarouselProps = {
   slides: PickupServiceSlide[];
+  features: PickupServiceFeature[];
   activeIndex: number;
   onActiveIndexChange: (index: number) => void;
   slide: PickupServiceSlide;
@@ -31,6 +33,7 @@ type PickupDesktopCarouselProps = {
 
 export function PickupDesktopCarousel({
   slides,
+  features,
   activeIndex,
   onActiveIndexChange,
   slide,
@@ -85,11 +88,11 @@ export function PickupDesktopCarousel({
             className="pickup-swiper h-full w-full"
           >
             {slides.map((s, idx) => (
-              <SwiperSlide key={s.title}>
+              <SwiperSlide key={s.id}>
                 <div className="relative h-full w-full">
                   <Image
-                    src={s.image}
-                    alt={s.title}
+                    src={s.image.url}
+                    alt={s.image.alt}
                     fill
                     priority={idx === 0}
                     sizes="(min-width: 1024px) 1200px, 100vw"
@@ -161,10 +164,10 @@ export function PickupDesktopCarousel({
             className="pickup-swiper h-full w-full"
           >
             {slides.map((s) => (
-              <SwiperSlide key={`peek-${s.title}`}>
+              <SwiperSlide key={`peek-${s.id}`}>
                 <div className="relative h-full w-full min-h-0">
                   <Image
-                    src={s.image}
+                    src={s.image.url}
                     alt=""
                     fill
                     sizes="(min-width: 1280px) 320px, 280px"
@@ -184,7 +187,7 @@ export function PickupDesktopCarousel({
         aria-label="Pickup service highlights"
         className="absolute right-50 xl:right-61.25 top-1/2 -translate-y-1/2 w-85 xl:w-90 rounded-2xl bg-white text-foreground shadow-[0_30px_60px_-30px_rgba(0,0,0,0.4)] ring-1 ring-foreground/5 p-7 xl:p-8 z-10"
       >
-        <PickupFeatureList />
+        <PickupFeatureList features={features} />
       </motion.aside>
     </motion.div>
   );

@@ -1,10 +1,14 @@
-import { PICKUP_SERVICE_FEATURES } from "@/app/lib/data/pickup-service";
+import type { PickupServiceFeature } from "@/app/lib/data/pickup-service";
 
-export function PickupFeatureList() {
+type PickupFeatureListProps = {
+  features: PickupServiceFeature[];
+};
+
+export function PickupFeatureList({ features }: PickupFeatureListProps) {
   return (
     <ul className="space-y-6">
-      {PICKUP_SERVICE_FEATURES.map((f) => (
-        <li key={f.title}>
+      {features.map((f) => (
+        <li key={f.id}>
           <h3 className="text-[15px] font-bold tracking-tight text-foreground leading-snug">
             {f.title}
           </h3>

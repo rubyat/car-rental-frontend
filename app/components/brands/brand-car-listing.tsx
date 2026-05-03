@@ -1,8 +1,7 @@
-// app/components/brands/brand-car-listing.tsx
 "use client";
 
 import Image from "next/image";
-import { Users, Gauge } from "lucide-react";
+import { Gauge, GitCommitVertical, Users, Fuel } from "lucide-react";
 import { motion, useReducedMotion, type Variants } from "motion/react";
 
 import type { BrandCarCard } from "@/app/lib/data/brands";
@@ -12,6 +11,7 @@ import {
   staggerContainer,
   cardHover,
   cardImageHover,
+  pressable,
 } from "@/app/lib/motion";
 
 const INSTANT: Variants = {
@@ -19,15 +19,14 @@ const INSTANT: Variants = {
   visible: { opacity: 1, transition: { duration: 0.001 } },
 };
 
-const STAGGER_OUTER = staggerContainer({ staggerChildren: 0.07 });
-const STAGGER_OUTER_REDUCED = staggerContainer({ staggerChildren: 0 });
-const STAGGER_INNER = staggerContainer({ staggerChildren: 0.07, delayChildren: 0.05 });
-const STAGGER_INNER_REDUCED = staggerContainer({ staggerChildren: 0, delayChildren: 0 });
-
-type BrandCarListingProps = {
-  brandName: string;
-  cars: BrandCarCard[];
-};
+function Spec({ icon: Icon, label }: { icon: typeof Gauge; label: string }) {
+  return (
+    <div className="flex flex-col items-center gap-1.5 min-w-0">
+      <Icon size={20} strokeWidth={1.6} className="text-foreground/70" />
+      <span className="text-[12px] text-foreground/70 truncate">{label}</span>
+    </div>
+  );
+}
 
 function CarCard({ car, reduced }: { car: BrandCarCard; reduced: boolean }) {
   return (
@@ -41,7 +40,6 @@ function CarCard({ car, reduced }: { car: BrandCarCard; reduced: boolean }) {
         whileHover={reduced ? undefined : "hover"}
         className="flex flex-col h-full"
       >
-        {/* Image */}
         <div className="relative aspect-16/10 w-full overflow-hidden rounded-xl">
           <motion.div
             variants={reduced ? undefined : cardImageHover}
@@ -58,44 +56,44 @@ function CarCard({ car, reduced }: { car: BrandCarCard; reduced: boolean }) {
           </motion.div>
         </div>
 
-        {/* Details */}
-        <div className="mt-3 px-2 flex flex-col gap-2">
-          <p className="text-[11px] font-medium tracking-[0.14em] text-foreground/50 uppercase">
-            {car.category}
-          </p>
-          <h3 className="text-[16px] font-bold tracking-tight text-foreground leading-snug">
+        <div className="px-2 pt-4">
+          <h3 className="text-[15px] font-medium leading-snug text-foreground">
             {car.name}
           </h3>
-
-          <div className="flex items-center gap-4 text-[12px] text-foreground/55">
-            <span className="flex items-center gap-1.5">
-              <Users size={13} strokeWidth={1.8} />
-              {car.seats} seats
-            </span>
-            <span className="flex items-center gap-1.5">
-              <Gauge size={13} strokeWidth={1.8} />
-              {car.transmission}
-            </span>
-          </div>
-
-          <div className="mt-1 flex items-center justify-between">
+          <div className="mt-1.5 flex items-baseline gap-1">
             <span className="text-[18px] font-bold text-foreground">
               ${car.pricePerDay}
-              <span className="text-[12px] font-normal text-foreground/50"> /day</span>
             </span>
-            <button
-              type="button"
-              aria-label={`Book ${car.name}`}
-              className="rounded-xl bg-primary px-4 py-2 text-[13px] font-semibold text-white transition-opacity hover:opacity-80"
-            >
-              Book now
-            </button>
+            <span className="text-[12px] text-foreground/50">/day</span>
           </div>
         </div>
+
+        <div className="mt-4 mx-1.5 grid grid-cols-4 gap-2 rounded-xl px-1 py-2 bg-tertiary">
+          <Spec icon={Gauge} label={car.mileage ?? "—"} />
+          <Spec icon={GitCommitVertical} label={car.transmission} />
+          <Spec icon={Users} label={`${car.seats} seats`} />
+          <Spec icon={Fuel} label={car.fuel ?? "—"} />
+        </div>
+
+        <motion.button
+          type="button"
+          variants={reduced ? undefined : pressable}
+          whileHover={reduced ? undefined : "hover"}
+          whileTap={reduced ? undefined : "tap"}
+          aria-label={`Rent ${car.name}`}
+          className="mt-3 w-full rounded-full py-2.5 text-[13px] font-medium transition-colors cursor-pointer bg-white text-foreground border border-foreground/50 hover:bg-primary hover:text-white hover:border-transparent"
+        >
+          Rent Now
+        </motion.button>
       </motion.div>
     </motion.article>
   );
 }
+
+type BrandCarListingProps = {
+  brandName: string;
+  cars: BrandCarCard[];
+};
 
 export function BrandCarListing({ brandName, cars }: BrandCarListingProps) {
   const prefersReducedMotion = useReducedMotion();
@@ -110,28 +108,39 @@ export function BrandCarListing({ brandName, cars }: BrandCarListingProps) {
         initial="hidden"
         whileInView="visible"
         viewport={IN_VIEW_ONCE}
-        variants={reduced ? STAGGER_OUTER_REDUCED : STAGGER_OUTER}
+        variants={staggerContainer({ staggerChildren: reduced ? 0 : 0.07 })}
         className="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10"
       >
-        <motion.h2
-          id="brand-cars-heading"
+        <motion.div
           variants={reduced ? INSTANT : fadeUpIn}
-          className="text-[26px] sm:text-[30px] lg:text-[36px] font-bold tracking-tight text-foreground"
+          className="text-center max-w-2xl mx-auto"
         >
-          Available {brandName} Cars
-        </motion.h2>
+          <h2
+            id="brand-cars-heading"
+            className="text-[26px] sm:text-[30px] lg:text-[40px] font-bold tracking-tight text-foreground leading-tight"
+          >
+            {brandName} Rental
+          </h2>
+          <p className="mt-3 text-[13px] sm:text-[14px] text-foreground/60 leading-relaxed">
+            Choose from our handpicked {brandName} fleet — every car is
+            inspected, insured, and ready to go.
+          </p>
+        </motion.div>
 
         {cars.length === 0 ? (
           <motion.p
             variants={reduced ? INSTANT : fadeUpIn}
-            className="mt-6 text-[14px] text-foreground/55"
+            className="mt-10 text-center text-[14px] text-foreground/55"
           >
-            No cars available for this brand right now.
+            No cars available for this brand right now. Check back soon.
           </motion.p>
         ) : (
           <motion.div
-            variants={reduced ? STAGGER_INNER_REDUCED : STAGGER_INNER}
-            className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
+            variants={staggerContainer({
+              staggerChildren: reduced ? 0 : 0.06,
+              delayChildren: reduced ? 0 : 0.05,
+            })}
+            className="mt-10 sm:mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3  lg:grid-cols-4 sm:gap-6"
           >
             {cars.map((car) => (
               <CarCard key={car.id} car={car} reduced={reduced} />
