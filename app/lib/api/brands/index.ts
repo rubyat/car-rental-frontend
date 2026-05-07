@@ -46,6 +46,8 @@ export async function getBrandBySlug(slug: string): Promise<BrandDetail> {
     throw new ApiError("Unexpected response from brand detail API", { status: 502, body: null });
   }
   if (!res.success) {
+    // API returned HTTP 200 but success=false — treat as not-found so the
+    // page calls notFound(). Real HTTP errors (4xx/5xx) are handled by apiRequest.
     throw new ApiError(res.message || "Brand not found", { status: 404, body: { message: res.message } });
   }
   return mapBrandDetailToUi(res.data);

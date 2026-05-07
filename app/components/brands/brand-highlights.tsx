@@ -40,9 +40,9 @@ export function BrandHighlights({ name, highlights }: BrandHighlightsProps) {
           })}
           className="grid grid-cols-1 gap-10 sm:grid-cols-3 sm:gap-8 lg:gap-12"
         >
-          {highlights.map((h) => (
+          {highlights.map((h, i) => (
             <motion.div
-              key={h.title}
+              key={i}
               variants={reduced ? INSTANT : fadeUpIn}
               className="flex flex-col gap-3"
             >
