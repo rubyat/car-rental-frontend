@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { motion, useReducedMotion, type Variants } from "motion/react";
 
-import type { BrandExperience } from "@/app/lib/data/brands";
 import {
   IN_VIEW_ONCE,
   fadeUpIn,
@@ -17,7 +16,11 @@ const INSTANT: Variants = {
 };
 
 type BrandExperienceProps = {
-  experience: BrandExperience;
+  experience: {
+    heading: string;
+    description: string;
+    image: { url: string; alt: string };
+  };
 };
 
 export function BrandExperienceSection({ experience }: BrandExperienceProps) {
