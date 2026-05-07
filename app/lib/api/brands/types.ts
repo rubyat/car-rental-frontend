@@ -50,3 +50,109 @@ export type BrandListItem = {
   /** Absolute URL safe for `next/image` */
   logoSrc: string;
 };
+
+// ── Brand Detail ────────────────────────────────────────────────────────────
+
+export type BrandDetailHeroDto = {
+  tagline: string;
+  description: string;
+  image: string;
+  image_url: string;
+  image_alt: string;
+};
+
+export type BrandDetailAboutDto = {
+  tagline: string;
+  description: string;
+  description2: string;
+};
+
+export type BrandDetailStatsDto = {
+  price: string;
+  model_available: string;
+  total_seat: string;
+  support: string;
+};
+
+export type BrandDetailHighlightDto = {
+  title: string;
+  body: string;
+};
+
+export type BrandDetailExperienceDto = {
+  heading: string;
+  description: string;
+  image: string;
+  image_url: string;
+  image_alt: string;
+};
+
+export type BrandDetailShowcaseItemDto = {
+  name: string;
+  description: string;
+};
+
+export type BrandDetailDto = {
+  id: number;
+  name: string;
+  slug: string;
+  logo: string;
+  logo_url: string;
+  is_active: boolean;
+  sort_order: number;
+  hero: BrandDetailHeroDto;
+  about: BrandDetailAboutDto;
+  stats: BrandDetailStatsDto;
+  highlights: BrandDetailHighlightDto[];
+  experience: BrandDetailExperienceDto;
+  rental_showcase: BrandDetailShowcaseItemDto[];
+  seo: {
+    meta_title: string;
+    meta_description: string;
+    meta_keywords: string;
+    canonical_url: string;
+    og_type: string;
+    search_indexing: boolean;
+    og_image: string | null;
+    og_image_url: string | null;
+  };
+  created_at: string;
+  updated_at: string;
+};
+
+export type BrandDetailApiResponse = {
+  success: boolean;
+  message: string;
+  data: BrandDetailDto;
+};
+
+/** Normalized brand detail shape for UI consumption */
+export type BrandDetail = {
+  id: number;
+  name: string;
+  slug: string;
+  logoSrc: string;
+  hero: {
+    tagline: string;
+    description: string;
+    image: { url: string; alt: string };
+  };
+  about: {
+    tagline: string;
+    description: string;
+    description2: string;
+  };
+  stats: {
+    price: string;
+    modelAvailable: string;
+    totalSeat: string;
+    support: string;
+  };
+  highlights: { title: string; body: string }[];
+  experience: {
+    heading: string;
+    description: string;
+    image: { url: string; alt: string };
+  };
+  rentalShowcase: { name: string; description: string }[];
+};
