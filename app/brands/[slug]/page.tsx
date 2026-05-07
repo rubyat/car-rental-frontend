@@ -43,6 +43,7 @@ export default async function BrandPage({ params }: BrandPageProps) {
           logoSrc: brand.logoSrc,
           heroTagline: brand.hero.tagline,
           heroDescription: brand.hero.description,
+          heroImage: brand.hero.image,
         }}
       />
 

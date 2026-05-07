@@ -34,6 +34,7 @@ type BrandHeroBrand = {
   logoSrc: string;
   heroTagline: string;
   heroDescription: string;
+  heroImage?: { url: string; alt: string };
 };
 
 type BrandHeroProps = {
@@ -197,7 +198,7 @@ export function BrandHero({
             >
               <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse motion-reduce:animate-none" />
               <span className="text-[11px] sm:text-[12px] font-medium tracking-[0.14em] uppercase text-white/70">
-                {brand.heroTagline}
+             RENT BY BRAND
               </span>
             </motion.div>
 
@@ -211,7 +212,7 @@ export function BrandHero({
               className="mt-5 font-bold tracking-tight text-white text-[36px] sm:text-[48px] lg:text-[64px] leading-[1.05]"
             >
               <motion.span variants={pick(fadeUp)} className="block">
-                Rent a {brand.name}
+                   {brand.heroTagline}
               </motion.span>
             </motion.h1>
 
@@ -231,29 +232,60 @@ export function BrandHero({
             />
           </div>
 
-          {/* Right — brand logo */}
+          {/* Right — hero image or logo fallback */}
           <div className="lg:col-span-5 order-1 lg:order-2 flex items-center justify-center lg:justify-end">
             <motion.div
               variants={pick(fadeUpIn)}
-              className="relative flex items-center justify-center"
+              className="relative flex items-center justify-center w-full"
             >
-              {/* Soft glow ring behind logo */}
-              <div
-                aria-hidden
-                className="absolute rounded-full bg-white/10 blur-3xl"
-                style={{ width: "120%", height: "120%" }}
-              />
-              <div className="relative h-36 w-56 sm:h-44 sm:w-64 lg:h-56 lg:w-80">
-                <Image
-                  src={brand.logoSrc}
-                  alt={`${brand.name} logo`}
-                  fill
-                  priority
-                  sizes="(min-width: 1024px) 320px, (min-width: 640px) 256px, 224px"
-                  className="object-contain brightness-0 invert drop-shadow-2xl"
-                  unoptimized
-                />
-              </div>
+              {brand.heroImage?.url ? (
+                <div className="relative w-full aspect-4/3 rounded-2xl overflow-hidden shadow-2xl">
+                  <Image
+                    src={brand.heroImage.url}
+                    alt={brand.heroImage.alt}
+                    fill
+                    priority
+                    sizes="(min-width: 1024px) 40vw, 90vw"
+                    className="object-cover"
+                    unoptimized
+                  />
+                  {/* Subtle dark overlay for depth */}
+                  <div aria-hidden className="absolute inset-0 bg-linear-to-t from-secondary/40 to-transparent" />
+                  {/* Logo badge overlaid bottom-left */}
+                  {brand.logoSrc && (
+                    <div className="absolute bottom-4 left-4 h-10 w-16 sm:h-12 sm:w-20">
+                      <Image
+                        src={brand.logoSrc}
+                        alt={`${brand.name} logo`}
+                        fill
+                        sizes="80px"
+                        className="object-contain brightness-0 invert drop-shadow-lg"
+                        unoptimized
+                      />
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <>
+                  {/* Soft glow ring behind logo */}
+                  <div
+                    aria-hidden
+                    className="absolute rounded-full bg-white/10 blur-3xl"
+                    style={{ width: "120%", height: "120%" }}
+                  />
+                  <div className="relative h-36 w-56 sm:h-44 sm:w-64 lg:h-56 lg:w-80">
+                    <Image
+                      src={brand.logoSrc}
+                      alt={`${brand.name} logo`}
+                      fill
+                      priority
+                      sizes="(min-width: 1024px) 320px, (min-width: 640px) 256px, 224px"
+                      className="object-contain brightness-0 invert drop-shadow-2xl"
+                      unoptimized
+                    />
+                  </div>
+                </>
+              )}
             </motion.div>
           </div>
         </div>
