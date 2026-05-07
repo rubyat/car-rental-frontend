@@ -2,7 +2,6 @@
 
 import { motion, useReducedMotion, type Variants } from "motion/react";
 
-import type { RentalShowcaseModel } from "@/app/lib/data/brands";
 import {
   IN_VIEW_ONCE,
   fadeUpIn,
@@ -17,7 +16,7 @@ const INSTANT: Variants = {
 
 type RentalShowcaseProps = {
   name: string;
-  models: [RentalShowcaseModel, RentalShowcaseModel, RentalShowcaseModel];
+  models: { name: string; description: string }[];
 };
 
 export function RentalShowcase({ name, models }: RentalShowcaseProps) {
