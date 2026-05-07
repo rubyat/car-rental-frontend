@@ -2,7 +2,6 @@
 
 import { motion, useReducedMotion, type Variants } from "motion/react";
 
-import type { BrandHighlight } from "@/app/lib/data/brands";
 import {
   IN_VIEW_ONCE,
   fadeUpIn,
@@ -17,7 +16,7 @@ const INSTANT: Variants = {
 
 type BrandHighlightsProps = {
   name: string;
-  highlights: [BrandHighlight, BrandHighlight, BrandHighlight];
+  highlights: { title: string; body: string }[];
 };
 
 export function BrandHighlights({ name, highlights }: BrandHighlightsProps) {
