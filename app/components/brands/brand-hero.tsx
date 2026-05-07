@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion, type Variants } from "motion/react";
 
-import type { BrandPageData } from "@/app/lib/data/brands";
+import HeroSearch from "@/app/components/locations/hero/hero-search";
 import {
   fadeIn,
   fadeUp,
@@ -23,15 +23,28 @@ const INSTANT: Variants = {
 
 const STREAKS = [
   { top: "22%", width: 140, duration: 2.8, delay: 0.4, opacity: 0.22 },
-  { top: "50%", width: 90,  duration: 3.4, delay: 1.4, opacity: 0.14 },
+  { top: "50%", width: 90, duration: 3.4, delay: 1.4, opacity: 0.14 },
   { top: "72%", width: 160, duration: 2.2, delay: 0.9, opacity: 0.18 },
 ] as const;
 
-type BrandHeroProps = {
-  brand: BrandPageData;
+const DEFAULT_QUICK_PICKS = ["Sedan", "SUV", "Hatchback", "Ute", "Electric"];
+
+type BrandHeroBrand = {
+  name: string;
+  logoSrc: string;
+  heroTagline: string;
+  heroDescription: string;
 };
 
-export function BrandHero({ brand }: BrandHeroProps) {
+type BrandHeroProps = {
+  brand: BrandHeroBrand;
+  quickPicks?: string[];
+};
+
+export function BrandHero({
+  brand,
+  quickPicks = DEFAULT_QUICK_PICKS,
+}: BrandHeroProps) {
   const prefersReducedMotion = useReducedMotion();
   const pick = (v: Variants) => (prefersReducedMotion ? INSTANT : v);
 
@@ -44,7 +57,7 @@ export function BrandHero({ brand }: BrandHeroProps) {
         delayChildren: prefersReducedMotion ? 0 : 0.1,
       })}
       aria-labelledby="brand-hero-heading"
-      className="relative isolate bg-secondary text-white overflow-hidden min-h-[80vh] lg:min-h-[72vh] flex flex-col"
+      className="relative isolate bg-secondary text-white overflow-hidden min-h-[85vh] flex flex-col"
     >
       {/* Topo grid overlay */}
       <div
@@ -95,7 +108,11 @@ export function BrandHero({ brand }: BrandHeroProps) {
           {STREAKS.map((s, i) => (
             <motion.div
               key={i}
-              variants={speedStreak({ duration: s.duration, delay: s.delay, opacity: s.opacity })}
+              variants={speedStreak({
+                duration: s.duration,
+                delay: s.delay,
+                opacity: s.opacity,
+              })}
               initial="hidden"
               animate="visible"
               className="absolute h-px will-change-transform"
@@ -115,7 +132,9 @@ export function BrandHero({ brand }: BrandHeroProps) {
       <div
         aria-hidden
         className="pointer-events-none absolute inset-y-0 left-0 w-[8vw] -z-10"
-        style={{ background: "linear-gradient(90deg, rgba(0,0,0,0.5), transparent)" }}
+        style={{
+          background: "linear-gradient(90deg, rgba(0,0,0,0.5), transparent)",
+        }}
       />
 
       {/* Top-bottom depth overlay */}
@@ -133,7 +152,6 @@ export function BrandHero({ brand }: BrandHeroProps) {
 
       {/* Content */}
       <div className="relative z-10 flex-1 mx-auto max-w-7xl w-full px-5 sm:px-8 lg:px-12 pt-28 sm:pt-32 lg:pt-36 pb-16 lg:pb-20">
-
         {/* Breadcrumb */}
         <motion.nav
           variants={pick(fadeUp)}
@@ -142,25 +160,36 @@ export function BrandHero({ brand }: BrandHeroProps) {
         >
           <ol className="flex items-center flex-wrap gap-2">
             <li className="flex items-center gap-2">
-              <Link href="/" className="hover:text-white/80 transition-colors">Home</Link>
-              <span aria-hidden className="text-white/30">→</span>
+              <Link href="/" className="hover:text-white/80 transition-colors">
+                Home
+              </Link>
+              <span aria-hidden className="text-white/30">
+                →
+              </span>
             </li>
             <li className="flex items-center gap-2">
-              <Link href="/#rent-by-brands-heading" className="hover:text-white/80 transition-colors">Brands</Link>
-              <span aria-hidden className="text-white/30">→</span>
+              <Link
+                href="/#rent-by-brands-heading"
+                className="hover:text-white/80 transition-colors"
+              >
+                Brands
+              </Link>
+              <span aria-hidden className="text-white/30">
+                →
+              </span>
             </li>
             <li>
-              <span aria-current="page" className="text-white/80">{brand.name}</span>
+              <span aria-current="page" className="text-white/80">
+                {brand.name}
+              </span>
             </li>
           </ol>
         </motion.nav>
 
         {/* Two-column grid */}
         <div className="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-
           {/* Left — text content */}
           <div className="lg:col-span-7 order-2 lg:order-1">
-
             {/* Eyebrow pill */}
             <motion.div
               variants={pick(fadeUp)}
@@ -182,13 +211,7 @@ export function BrandHero({ brand }: BrandHeroProps) {
               className="mt-5 font-bold tracking-tight text-white text-[36px] sm:text-[48px] lg:text-[64px] leading-[1.05]"
             >
               <motion.span variants={pick(fadeUp)} className="block">
-                Rent a
-              </motion.span>
-              <motion.span
-                variants={pick(fadeUp)}
-                className="block bg-linear-to-r from-white to-white/65 bg-clip-text text-transparent"
-              >
-                {brand.name}
+                Rent a {brand.name}
               </motion.span>
             </motion.h1>
 
@@ -199,6 +222,13 @@ export function BrandHero({ brand }: BrandHeroProps) {
             >
               {brand.heroDescription}
             </motion.p>
+
+            {/* Search card */}
+            <HeroSearch
+              quickPicks={quickPicks}
+              containerVariants={pick(fadeUpIn)}
+              chipsVariants={pick(fadeUp)}
+            />
           </div>
 
           {/* Right — brand logo */}
@@ -226,7 +256,6 @@ export function BrandHero({ brand }: BrandHeroProps) {
               </div>
             </motion.div>
           </div>
-
         </div>
       </div>
     </motion.section>
