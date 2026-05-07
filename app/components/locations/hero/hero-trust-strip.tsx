@@ -4,11 +4,9 @@ import { Car, MapPin, Clock, type LucideIcon } from "lucide-react";
 import { motion, type Variants } from "motion/react";
 import { fadeUp } from "@/app/lib/motion";
 
-type StatIcon = "car" | "pin" | "clock";
-
 export type TrustStat = {
   label: string;
-  icon: StatIcon;
+  icon: string;
 };
 
 type HeroTrustStripProps = {
@@ -16,9 +14,10 @@ type HeroTrustStripProps = {
   variants?: Variants;
 };
 
-const ICON_MAP: Record<StatIcon, LucideIcon> = {
+const ICON_MAP: Record<string, LucideIcon> = {
   car: Car,
   pin: MapPin,
+  location: MapPin,
   clock: Clock,
 };
 
@@ -32,7 +31,7 @@ export default function HeroTrustStrip({
       className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-[12px] sm:text-[13px] text-white/55"
     >
       {stats.map((stat, i) => {
-        const Icon = ICON_MAP[stat.icon];
+        const Icon = ICON_MAP[stat.icon] ?? Car;
         return (
           <li key={`${stat.label}-${i}`} className="flex items-center gap-2">
             <Icon size={13} className="text-white/45" aria-hidden />

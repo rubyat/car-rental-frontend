@@ -4,6 +4,7 @@ import "./globals.css";
 import { cn } from "./lib/cn";
 import Navbar from "./components/shared/Navbar";
 import Footer from "./components/shared/Footer";
+import { getLocations } from "./lib/api/locations";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -22,11 +23,13 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const locations = await getLocations().catch(() => []);
+
   return (
     <html
       lang="en"
@@ -35,7 +38,7 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
            <Navbar />
         {children}
-           <Footer />
+           <Footer locations={locations} />
       </body>
     </html>
   );

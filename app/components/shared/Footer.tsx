@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion, type Variants } from "motion/react";
+import type { LocationListItem } from "@/app/lib/api/locations";
 
 import {
   IN_VIEW_ONCE,
@@ -62,20 +63,6 @@ function YoutubeIcon(props: IconProps) {
   );
 }
 
-const LOCATIONS_COL_1: { name: string; href: string }[] = [
-  { name: "Ajo",        href: "/locations" },
-  { name: "Avondale",   href: "/locations" },
-  { name: "Casa Grande",href: "/locations" },
-  { name: "Chandler",   href: "/locations" },
-  { name: "Clifton",    href: "/locations" },
-];
-const LOCATIONS_COL_2: { name: string; href: string }[] = [
-  { name: "Douglas",  href: "/locations" },
-  { name: "Flagstaff",href: "/locations" },
-  { name: "Florence", href: "/locations" },
-  { name: "Gila Bend",href: "/locations" },
-  { name: "Globe",    href: "/locations" },
-];
 
 const NAVIGATION: { label: string; href: string }[] = [
   { label: "Home", href: "/" },
@@ -119,8 +106,11 @@ function LinkItem({ href, children }: { href: string; children: React.ReactNode 
   );
 }
 
-export default function Footer() {
+export default function Footer({ locations = [] }: { locations?: LocationListItem[] }) {
   const prefersReducedMotion = useReducedMotion();
+  const mid = Math.ceil(locations.length / 2);
+  const locCol1 = locations.slice(0, mid);
+  const locCol2 = locations.slice(mid);
   const pick = (v: Variants) => (prefersReducedMotion ? INSTANT : v);
 
   return (
@@ -185,15 +175,15 @@ export default function Footer() {
             <Heading>Location</Heading>
             <div className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4">
               <ul className="space-y-4">
-                {LOCATIONS_COL_1.map((city) => (
-                  <LinkItem key={city.name} href={city.href}>
+                {locCol1.map((city) => (
+                  <LinkItem key={city.id} href={`/locations/${city.slug}`}>
                     {city.name}
                   </LinkItem>
                 ))}
               </ul>
               <ul className="space-y-4">
-                {LOCATIONS_COL_2.map((city) => (
-                  <LinkItem key={city.name} href={city.href}>
+                {locCol2.map((city) => (
+                  <LinkItem key={city.id} href={`/locations/${city.slug}`}>
                     {city.name}
                   </LinkItem>
                 ))}

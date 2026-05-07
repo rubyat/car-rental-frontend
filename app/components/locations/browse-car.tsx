@@ -16,23 +16,19 @@ import {
   pressable,
   staggerContainer,
 } from "@/app/lib/motion";
+import type { LocationBrowse } from "@/app/lib/api/locations";
 
-type City = {
-  name: string;
-  icon: LucideIcon;
-  highlighted?: boolean;
+const ICON_MAP: Record<string, LucideIcon> = {
+  Building2,
+  Music,
+  Palmtree,
+  TreeDeciduous,
+  Waypoints,
 };
 
-const CITIES: City[] = [
-  { name: "Miami", icon: Palmtree },
-  { name: "Nashville", icon: Music },
-  { name: "New Orleans", icon: Waypoints },
-  { name: "Charlotte", icon: Building2, highlighted: true },
-  { name: "Orlando", icon: Palmtree },
-  { name: "Savannah", icon: TreeDeciduous },
-];
+type Props = { browse: LocationBrowse };
 
-export default function BrowseCar() {
+export default function BrowseCar({ browse }: Props) {
   const prefersReducedMotion = useReducedMotion();
   const variant = prefersReducedMotion ? undefined : fadeUpIn;
 
@@ -53,16 +49,15 @@ export default function BrowseCar() {
           variants={variant}
           className="text-center text-[20px] sm:text-[22px] lg:text-[24px] font-bold tracking-tight text-foreground leading-tight"
         >
-          Browse other car hire locations in the US
+          {browse.heading}
         </motion.h2>
 
         <motion.div
           variants={variant}
           className="mt-10 sm:mt-12 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-5"
         >
-          {CITIES.map((city) => {
-            const Icon = city.icon;
-            const isActive = city.highlighted;
+          {browse.cities.map((city) => {
+            const Icon = ICON_MAP[city.icon] ?? Building2;
             return (
               <motion.button
                 key={city.name}
@@ -72,7 +67,7 @@ export default function BrowseCar() {
                 whileHover={prefersReducedMotion ? undefined : "hover"}
                 whileTap={prefersReducedMotion ? undefined : "tap"}
                 className={`group flex flex-col items-center gap-4 rounded-2xl border px-4 py-6 text-center transition-colors cursor-pointer ${
-                  isActive
+                  city.highlighted
                     ? "border-[#f5c542] bg-[#fff8e1]"
                     : "border-foreground/10 bg-white hover:border-foreground/20"
                 }`}

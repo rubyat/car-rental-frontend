@@ -9,26 +9,7 @@ import {
   pressable,
   staggerContainer,
 } from "@/app/lib/motion";
-
-type Reason = {
-  title: string;
-  body: string;
-};
-
-const REASONS: Reason[] = [
-  {
-    title: "More bang for your buck",
-    body: "Find deals on all kinds of drives in Atlanta and across the Southeast — from the every day to the extraordinary. A better, more convenient experience versus rental car companies. Find the perfect vehicle for your budget.",
-  },
-  {
-    title: "Free cancellation",
-    body: "Cancel for a full refund up to 24 hours before your Atlanta trip starts. Because life happens and it helps to be flexible when it does.",
-  },
-  {
-    title: "Convenient delivery options, wherever you are in Atlanta",
-    body: "Get your car delivered right to you or wherever you're going. Many hosts offer delivery to custom locations or popular points of interest in Atlanta, like airports, train stations, and hotels.",
-  },
-];
+import type { LocationWhy } from "@/app/lib/api/locations";
 
 function Squiggle() {
   return (
@@ -50,7 +31,9 @@ function Squiggle() {
   );
 }
 
-export default function WhyHireCar() {
+type Props = { why: LocationWhy };
+
+export default function WhyHireCar({ why }: Props) {
   const prefersReducedMotion = useReducedMotion();
   const variant = prefersReducedMotion ? undefined : fadeUpIn;
 
@@ -71,7 +54,7 @@ export default function WhyHireCar() {
             id="why-hire-car-heading"
             className="text-[28px] sm:text-[34px] lg:text-[44px] font-bold tracking-tight text-foreground leading-tight"
           >
-            Why hire a car with Premier Auto?
+            {why.heading}
           </h2>
           <Squiggle />
         </motion.div>
@@ -80,7 +63,7 @@ export default function WhyHireCar() {
           variants={variant}
           className="mt-12 sm:mt-14 grid grid-cols-1 md:grid-cols-3 gap-10 sm:gap-12"
         >
-          {REASONS.map((reason) => (
+          {why.reasons.map((reason) => (
             <div key={reason.title} className="flex flex-col">
               <h3 className="text-[15px] font-semibold text-foreground leading-snug">
                 {reason.title}
@@ -101,7 +84,7 @@ export default function WhyHireCar() {
             whileTap={prefersReducedMotion ? undefined : "tap"}
             className="inline-flex items-center gap-2 rounded-full bg-[#f5c542] px-6 py-3 text-[13px] font-semibold text-foreground transition-colors hover:bg-[#e7b72b] cursor-pointer"
           >
-            Search cars in Atlanta, GA
+            {why.buttonText}
             <ArrowRight size={14} strokeWidth={2.2} />
           </motion.button>
         </motion.div>

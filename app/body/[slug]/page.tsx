@@ -1,14 +1,9 @@
 import { notFound } from "next/navigation";
 
-import { getBodyTypes } from "@/app/lib/api/body-types";
-import type { BrandCarCard } from "@/app/lib/api/brands/types";
-import {
-  buildBodyTypePageData,
-  buildGenericExperience,
-  buildGenericHighlights,
-  buildGenericShowcaseModels,
-} from "@/app/lib/data/body-types";
-import { cars as globalCars } from "@/app/lib/data";
+import { getBodyTypes, getBodyTypeBySlug } from "@/app/lib/api/body-types";
+import type { BodyTypeDetail } from "@/app/lib/api/body-types";
+import type { BodyTypePageData } from "@/app/lib/data/body-types";
+import { buildGenericHighlights, buildGenericShowcaseModels } from "@/app/lib/data/body-types";
 import { BodyHero } from "@/app/components/body/body-hero";
 import { AboutCarBrand } from "@/app/components/brands/about-car-brand";
 import { BrandHighlights } from "@/app/components/brands/brand-highlights";
@@ -29,64 +24,72 @@ export async function generateStaticParams() {
   }
 }
 
-function globalCarsToBodyCards(slug: string): BrandCarCard[] {
-  return globalCars.map((car, i) => ({
-    id: `${slug}-global-${i}`,
-    name: car.name,
-    image: { url: car.image, alt: car.name },
-    pricePerDay: parseFloat(car.price),
-    transmission: car.transmission.toLowerCase().startsWith("auto")
-      ? "Automatic"
-      : "Manual",
-    seats: parseInt(car.seats) || 4,
-    category: car.category,
-    mileage: car.mileage,
-    fuel: car.fuel,
-  }));
+function toHeroData(b: BodyTypeDetail): BodyTypePageData {
+  const highlights =
+    b.highlights.length >= 3
+      ? (b.highlights.slice(0, 3) as [{ title: string; body: string }, { title: string; body: string }, { title: string; body: string }])
+      : buildGenericHighlights(b.name);
+
+  const showcase =
+    b.rentalShowcase.length >= 3
+      ? (b.rentalShowcase.slice(0, 3) as [{ name: string; description: string }, { name: string; description: string }, { name: string; description: string }])
+      : buildGenericShowcaseModels(b.name);
+
+  return {
+    slug: b.slug,
+    name: b.name,
+    iconSrc: b.iconSrc,
+    heroTagline: b.hero.tagline,
+    heroDescription: b.hero.description,
+    about: b.about,
+    highlights,
+    experience: b.experience,
+    showcaseModels: showcase,
+  };
 }
 
 export default async function BodyTypePage({ params }: BodyPageProps) {
   const { slug } = await params;
 
-  let bodyType: { name: string; iconSrc: string } | null = null;
+  let bodyType: BodyTypeDetail | undefined;
   try {
-    const bodyTypes = await getBodyTypes();
-    const found = bodyTypes.find((b) => b.slug === slug);
-    if (found) bodyType = { name: found.name, iconSrc: found.iconSrc };
+    bodyType = await getBodyTypeBySlug(slug);
   } catch {
-    // API unreachable
+    notFound();
   }
 
   if (!bodyType) notFound();
 
-  const { name, iconSrc } = bodyType;
-
-  const pageData = buildBodyTypePageData(slug, name, iconSrc);
-
   return (
     <main>
       {/* 1. Hero */}
-      <BodyHero bodyType={pageData} />
+      <BodyHero bodyType={toHeroData(bodyType)} />
 
-      {/* 2. Car listing grid */}
-      <BrandCarListing brandName={name} cars={globalCarsToBodyCards(slug)} />
+      {/* 2. Car listing grid — no vehicle API yet */}
+      <BrandCarListing brandName={bodyType.name} cars={[]} />
 
       {/* 3. About — "Drive a/an {name}" */}
       <AboutCarBrand
-        name={name}
-        tagline={pageData.about.tagline}
-        description={pageData.about.description}
-        description2={pageData.about.description2}
+        name={bodyType.name}
+        tagline={bodyType.about.tagline}
+        description={bodyType.about.description}
+        description2={bodyType.about.description2}
+        stats={[
+          { value: bodyType.stats.price, prefix: "$", suffix: "/day", label: "Starting from" },
+          { value: bodyType.stats.modelAvailable, label: "Models available" },
+          { value: bodyType.stats.totalSeat, label: "Seats up to" },
+          { value: bodyType.stats.support, label: "Roadside support" },
+        ]}
       />
 
       {/* 4. Feature highlights */}
-      <BrandHighlights name={name} highlights={buildGenericHighlights(name)} />
+      <BrandHighlights name={bodyType.name} highlights={bodyType.highlights} />
 
-      {/* 5. Experience — "Live the {name} dream" */}
-      <BrandExperienceSection experience={buildGenericExperience(name)} />
+      {/* 5. Experience */}
+      <BrandExperienceSection experience={bodyType.experience} />
 
       {/* 6. Top rental models showcase */}
-      <RentalShowcase name={name} models={buildGenericShowcaseModels(name)} />
+      <RentalShowcase name={bodyType.name} models={bodyType.rentalShowcase} />
     </main>
   );
 }

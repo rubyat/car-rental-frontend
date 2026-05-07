@@ -250,20 +250,7 @@ export function BrandHero({
                     unoptimized
                   />
                   {/* Subtle dark overlay for depth */}
-                  <div aria-hidden className="absolute inset-0 bg-linear-to-t from-secondary/40 to-transparent" />
-                  {/* Logo badge overlaid bottom-left */}
-                  {brand.logoSrc && (
-                    <div className="absolute bottom-4 left-4 h-10 w-16 sm:h-12 sm:w-20">
-                      <Image
-                        src={brand.logoSrc}
-                        alt={`${brand.name} logo`}
-                        fill
-                        sizes="80px"
-                        className="object-contain brightness-0 invert drop-shadow-lg"
-                        unoptimized
-                      />
-                    </div>
-                  )}
+                  <div aria-hidden className="absolute inset-0 bg-linear-to-t from-secondary/40 to-transparent" />               
                 </div>
               ) : (
                 <>
