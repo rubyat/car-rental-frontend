@@ -4,7 +4,6 @@ import Image from "next/image";
 import { Gauge, GitCommitVertical, Users, Fuel } from "lucide-react";
 import { motion, useReducedMotion, type Variants } from "motion/react";
 
-import type { BrandCarCard } from "@/app/lib/data/brands";
 import {
   IN_VIEW_ONCE,
   fadeUpIn,
@@ -17,6 +16,18 @@ import {
 const INSTANT: Variants = {
   hidden: { opacity: 0 },
   visible: { opacity: 1, transition: { duration: 0.001 } },
+};
+
+type BrandCarCard = {
+  id: string;
+  name: string;
+  image: { url: string; alt: string };
+  pricePerDay: number;
+  transmission: "Automatic" | "Manual";
+  seats: number;
+  category: string;
+  mileage?: string;
+  fuel?: string;
 };
 
 function Spec({ icon: Icon, label }: { icon: typeof Gauge; label: string }) {
