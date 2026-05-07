@@ -1,9 +1,9 @@
 import { apiRequest } from "../client";
 import { ApiError } from "../errors";
-import { mapBrandToListItem } from "./map";
-import type { BrandDto, BrandListItem, BrandsApiResponse } from "./types";
+import { mapBrandToListItem, mapBrandDetailToUi } from "./map";
+import type { BrandDto, BrandListItem, BrandsApiResponse, BrandDetailApiResponse, BrandDetail } from "./types";
 
-export type { BrandDto, BrandListItem, BrandsApiResponse } from "./types";
+export type { BrandDto, BrandListItem, BrandsApiResponse, BrandDetail } from "./types";
 
 function isBrandInactive(b: BrandDto): boolean {
   const v = b.is_active;
@@ -34,4 +34,19 @@ export async function getBrands(): Promise<BrandListItem[]> {
     .filter((b) => !isBrandInactive(b))
     .sort((a, b) => a.sort_order - b.sort_order || a.name.localeCompare(b.name))
     .map(mapBrandToListItem);
+}
+
+/**
+ * Fetches a single brand by slug from `GET /frontend/brands/{slug}`.
+ * Throws ApiError (status 404) when the brand is not found or the API returns success=false.
+ */
+export async function getBrandBySlug(slug: string): Promise<BrandDetail> {
+  const res = await apiRequest<BrandDetailApiResponse>(`/frontend/brands/${slug}`, { method: "GET" });
+  if (!res || typeof res !== "object") {
+    throw new ApiError("Unexpected response from brand detail API", { status: 502, body: null });
+  }
+  if (!res.success) {
+    throw new ApiError(res.message || "Brand not found", { status: 404, body: { message: res.message } });
+  }
+  return mapBrandDetailToUi(res.data);
 }
