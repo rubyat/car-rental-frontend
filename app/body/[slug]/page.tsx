@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 
 import { getBodyTypes } from "@/app/lib/api/body-types";
+import type { BrandCarCard } from "@/app/lib/api/brands/types";
 import {
   buildBodyTypePageData,
   buildGenericExperience,
@@ -8,7 +9,6 @@ import {
   buildGenericShowcaseModels,
 } from "@/app/lib/data/body-types";
 import { cars as globalCars } from "@/app/lib/data";
-import type { BrandCarCard } from "@/app/lib/data/brands";
 import { BodyHero } from "@/app/components/body/body-hero";
 import { AboutCarBrand } from "@/app/components/brands/about-car-brand";
 import { BrandHighlights } from "@/app/components/brands/brand-highlights";

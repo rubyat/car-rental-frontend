@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import "swiper/css";
 import "swiper/css/effect-fade";
 import "swiper/css/pagination";
@@ -10,10 +10,8 @@ import {
   type Variants,
 } from "motion/react";
 
-import type {
-  PickupServiceFeature,
-  PickupServiceSlide,
-} from "@/app/lib/data/pickup-service";
+import { getPickupService } from "@/app/lib/api/pickup-service";
+import type { PickupServiceData } from "@/app/lib/api/pickup-service";
 import { IN_VIEW_ONCE, fadeUpIn, staggerContainer } from "@/app/lib/motion";
 
 import { PickupDesktopCarousel } from "./desktop-carousel";
@@ -24,18 +22,20 @@ const INSTANT: Variants = {
   visible: { opacity: 1, transition: { duration: 0.001 } },
 };
 
-type PickupServiceProps = {
-  slides: PickupServiceSlide[];
-  features: PickupServiceFeature[];
-};
-
-export default function PickupService({ slides, features }: PickupServiceProps) {
+export default function PickupService() {
   const prefersReducedMotion = useReducedMotion();
   const pickVariant = (v: Variants): Variants =>
     prefersReducedMotion ? INSTANT : v;
   const [activeIndex, setActiveIndex] = useState(0);
+  const [data, setData] = useState<PickupServiceData | null>(null);
 
-  const slide = slides[activeIndex];
+  useEffect(() => {
+    getPickupService().then(setData).catch(console.error);
+  }, []);
+
+  if (!data || !data.slides.length) return null;
+
+  const slide = data.slides[activeIndex];
 
   return (
     <section aria-label="Pickup Service" className="bg-tertiary">
@@ -49,8 +49,8 @@ export default function PickupService({ slides, features }: PickupServiceProps) 
         className="mx-auto w-full py-16 sm:py-20 lg:py-24"
       >
         <PickupDesktopCarousel
-          slides={slides}
-          features={features}
+          slides={data.slides}
+          features={data.features}
           activeIndex={activeIndex}
           onActiveIndexChange={setActiveIndex}
           slide={slide}
@@ -59,8 +59,8 @@ export default function PickupService({ slides, features }: PickupServiceProps) 
         />
 
         <PickupMobileCarousel
-          slides={slides}
-          features={features}
+          slides={data.slides}
+          features={data.features}
           slide={slide}
           onActiveIndexChange={setActiveIndex}
           prefersReducedMotion={prefersReducedMotion}

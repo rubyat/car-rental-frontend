@@ -7,6 +7,7 @@ import { motion, useReducedMotion, type Variants } from "motion/react";
 
 import type { BodyTypePageData } from "@/app/lib/data/body-types";
 import { article } from "@/app/lib/data/body-types";
+import HeroSearch from "@/app/components/locations/hero/hero-search";
 import {
   fadeIn,
   fadeUp,
@@ -24,15 +25,21 @@ const INSTANT: Variants = {
 
 const STREAKS = [
   { top: "22%", width: 140, duration: 2.8, delay: 0.4, opacity: 0.22 },
-  { top: "50%", width: 90,  duration: 3.4, delay: 1.4, opacity: 0.14 },
+  { top: "50%", width: 90, duration: 3.4, delay: 1.4, opacity: 0.14 },
   { top: "72%", width: 160, duration: 2.2, delay: 0.9, opacity: 0.18 },
 ] as const;
 
+const DEFAULT_QUICK_PICKS = ["Toyota", "BMW", "Mercedes", "Ford", "Audi"];
+
 type BodyHeroProps = {
   bodyType: BodyTypePageData;
+  quickPicks?: string[];
 };
 
-export function BodyHero({ bodyType }: BodyHeroProps) {
+export function BodyHero({
+  bodyType,
+  quickPicks = DEFAULT_QUICK_PICKS,
+}: BodyHeroProps) {
   const prefersReducedMotion = useReducedMotion();
   const pick = (v: Variants) => (prefersReducedMotion ? INSTANT : v);
   const art = article(bodyType.name);
@@ -46,7 +53,7 @@ export function BodyHero({ bodyType }: BodyHeroProps) {
         delayChildren: prefersReducedMotion ? 0 : 0.1,
       })}
       aria-labelledby="body-hero-heading"
-      className="relative isolate bg-secondary text-white overflow-hidden min-h-[80vh] lg:min-h-[72vh] flex flex-col"
+      className="relative isolate bg-secondary text-white overflow-hidden min-h-[85vh] flex flex-col"
     >
       {/* Topo grid overlay */}
       <div
@@ -97,7 +104,11 @@ export function BodyHero({ bodyType }: BodyHeroProps) {
           {STREAKS.map((s, i) => (
             <motion.div
               key={i}
-              variants={speedStreak({ duration: s.duration, delay: s.delay, opacity: s.opacity })}
+              variants={speedStreak({
+                duration: s.duration,
+                delay: s.delay,
+                opacity: s.opacity,
+              })}
               initial="hidden"
               animate="visible"
               className="absolute h-px will-change-transform"
@@ -117,7 +128,9 @@ export function BodyHero({ bodyType }: BodyHeroProps) {
       <div
         aria-hidden
         className="pointer-events-none absolute inset-y-0 left-0 w-[8vw] -z-10"
-        style={{ background: "linear-gradient(90deg, rgba(0,0,0,0.5), transparent)" }}
+        style={{
+          background: "linear-gradient(90deg, rgba(0,0,0,0.5), transparent)",
+        }}
       />
 
       {/* Top-bottom depth overlay */}
@@ -135,7 +148,6 @@ export function BodyHero({ bodyType }: BodyHeroProps) {
 
       {/* Content */}
       <div className="relative z-10 flex-1 mx-auto max-w-7xl w-full px-5 sm:px-8 lg:px-12 pt-28 sm:pt-32 lg:pt-36 pb-16 lg:pb-20">
-
         {/* Breadcrumb */}
         <motion.nav
           variants={pick(fadeUp)}
@@ -144,25 +156,36 @@ export function BodyHero({ bodyType }: BodyHeroProps) {
         >
           <ol className="flex items-center flex-wrap gap-2">
             <li className="flex items-center gap-2">
-              <Link href="/" className="hover:text-white/80 transition-colors">Home</Link>
-              <span aria-hidden className="text-white/30">→</span>
+              <Link href="/" className="hover:text-white/80 transition-colors">
+                Home
+              </Link>
+              <span aria-hidden className="text-white/30">
+                →
+              </span>
             </li>
             <li className="flex items-center gap-2">
-              <Link href="/#rent-by-body-heading" className="hover:text-white/80 transition-colors">Body Types</Link>
-              <span aria-hidden className="text-white/30">→</span>
+              <Link
+                href="/#rent-by-body-heading"
+                className="hover:text-white/80 transition-colors"
+              >
+                Body Types
+              </Link>
+              <span aria-hidden className="text-white/30">
+                →
+              </span>
             </li>
             <li>
-              <span aria-current="page" className="text-white/80">{bodyType.name}</span>
+              <span aria-current="page" className="text-white/80">
+                {bodyType.name}
+              </span>
             </li>
           </ol>
         </motion.nav>
 
         {/* Two-column grid */}
         <div className="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-
           {/* Left — text content */}
           <div className="lg:col-span-7 order-2 lg:order-1">
-
             {/* Eyebrow pill */}
             <motion.div
               variants={pick(fadeUp)}
@@ -184,13 +207,7 @@ export function BodyHero({ bodyType }: BodyHeroProps) {
               className="mt-5 font-bold tracking-tight text-white text-[36px] sm:text-[48px] lg:text-[64px] leading-[1.05]"
             >
               <motion.span variants={pick(fadeUp)} className="block">
-                Rent {art}
-              </motion.span>
-              <motion.span
-                variants={pick(fadeUp)}
-                className="block bg-linear-to-r from-white to-white/65 bg-clip-text text-transparent"
-              >
-                {bodyType.name}
+                Rent {art} {bodyType.name}
               </motion.span>
             </motion.h1>
 
@@ -201,6 +218,13 @@ export function BodyHero({ bodyType }: BodyHeroProps) {
             >
               {bodyType.heroDescription}
             </motion.p>
+
+            {/* Search card */}
+            <HeroSearch
+              quickPicks={quickPicks}
+              containerVariants={pick(fadeUpIn)}
+              chipsVariants={pick(fadeUp)}
+            />
           </div>
 
           {/* Right — body type icon */}
@@ -238,7 +262,6 @@ export function BodyHero({ bodyType }: BodyHeroProps) {
               )}
             </motion.div>
           </div>
-
         </div>
       </div>
     </motion.section>

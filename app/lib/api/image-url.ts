@@ -13,6 +13,11 @@ export function storageImageUrl(path: string | null | undefined): string {
     return path;
   }
   const base = (process.env.NEXT_PUBLIC_IMAGE_URL || DEFAULT_IMAGE_BASE).replace(/\/$/, "");
-  const normalized = path.startsWith("/") ? path : `/${path}`;
+  // Strip a leading /storage/ prefix when the base already ends with /storage
+  // to prevent double-segment URLs like …/storage/storage/file.webp
+  const stripped = base.endsWith("/storage")
+    ? path.replace(/^\/storage\//, "/")
+    : path;
+  const normalized = stripped.startsWith("/") ? stripped : `/${stripped}`;
   return `${base}${normalized}`;
 }

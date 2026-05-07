@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Car } from "lucide-react";
+import { ArrowUpRight, Car } from "lucide-react";
 import { motion, useReducedMotion, type Variants } from "motion/react";
 import { DatePicker } from "@/app/components/ui/Date-picker";
 import { fadeUpIn, fadeUp, pressable } from "@/app/lib/motion";
@@ -85,13 +85,25 @@ export default function HeroSearch({
             <motion.button
               type="button"
               aria-label="Find a car"
-              variants={prefersReducedMotion ? undefined : pressable}
               initial="rest"
               whileHover={prefersReducedMotion ? undefined : "hover"}
               whileTap={prefersReducedMotion ? undefined : "tap"}
-              className="hidden sm:inline-flex h-11 w-11 items-center justify-center rounded-full bg-white text-black hover:bg-white/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+              variants={prefersReducedMotion ? undefined : {
+                rest: { scale: 1 },
+                hover: { scale: 1.06, transition: { duration: 0.2, ease: [0.16, 1, 0.3, 1] } },
+                tap: { scale: 0.95, transition: { duration: 0.1 } },
+              }}
+              className="hidden sm:inline-flex h-11 w-11 items-center justify-center rounded-full bg-linear-to-br from-white to-white/85 text-black shadow-[0_0_0_0px_rgba(255,255,255,0)] hover:shadow-[0_0_0_3px_rgba(255,255,255,0.18),0_4px_20px_rgba(0,0,0,0.3)] transition-shadow duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 group overflow-hidden cursor-pointer"
             >
-              <ArrowRight size={16} strokeWidth={2.2} />
+              <motion.span
+                variants={prefersReducedMotion ? undefined : {
+                  rest: { x: 0, y: 0 },
+                  hover: { x: 2, y: -2, transition: { duration: 0.2, ease: [0.16, 1, 0.3, 1] } },
+                }}
+                className="inline-flex"
+              >
+                <ArrowUpRight size={16} strokeWidth={2.3} />
+              </motion.span>
             </motion.button>
             <motion.button
               type="button"
@@ -102,7 +114,7 @@ export default function HeroSearch({
               className="sm:hidden w-full inline-flex items-center justify-center gap-2 rounded-full bg-white text-black font-medium text-[14px] py-3 hover:bg-white/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
             >
               Find a car
-              <ArrowRight size={14} strokeWidth={2.2} />
+              <ArrowUpRight size={14} strokeWidth={2.2} />
             </motion.button>
           </div>
         </div>

@@ -156,3 +156,16 @@ export type BrandDetail = {
   };
   rentalShowcase: { name: string; description: string }[];
 };
+
+/** Brand car card (used in brand/body type pages) */
+export type BrandCarCard = {
+  id: string;
+  name: string;
+  image: { url: string; alt: string };
+  pricePerDay: number;
+  transmission: "Automatic" | "Manual";
+  seats: number;
+  category: string;
+  mileage?: string;
+  fuel?: string;
+};

@@ -1,5 +1,6 @@
 import { apiRequest } from "../client";
 import { ApiError } from "../errors";
+import { storageImageUrl } from "../image-url";
 import type {
   PickupServiceApiResponse,
   PickupServiceData,
@@ -14,7 +15,7 @@ export type {
 export async function getPickupService(): Promise<PickupServiceData> {
   const res = await apiRequest<PickupServiceApiResponse>(
     "/frontend/pickup-service",
-    { method: "GET" },
+    { method: "GET", cache: "no-store" },
   );
 
   if (!res || typeof res !== "object") {
@@ -39,7 +40,7 @@ export async function getPickupService(): Promise<PickupServiceData> {
         title: s.title,
         description: s.description,
         image: {
-          url: s.image.url as string,
+          url: storageImageUrl(s.image.url),
           alt: s.image.alt,
         },
       })),

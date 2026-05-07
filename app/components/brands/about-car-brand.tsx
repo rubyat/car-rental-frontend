@@ -1,12 +1,21 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion, type Variants } from "motion/react";
 
-import { IN_VIEW_ONCE, fadeUpIn, staggerContainer, strokeDraw } from "@/app/lib/motion";
+import { IN_VIEW_ONCE, fadeUpIn, staggerContainer } from "@/app/lib/motion";
+import { cn } from "@/app/lib/cn";
 
 const INSTANT: Variants = {
   hidden: { opacity: 0 },
   visible: { opacity: 1, transition: { duration: 0.001 } },
+};
+
+export type StatEntry = {
+  value: number | string;
+  label: string;
+  prefix?: string;
+  suffix?: string;
 };
 
 type AboutCarBrandProps = {
@@ -14,9 +23,77 @@ type AboutCarBrandProps = {
   tagline: string;
   description: string;
   description2?: string;
+  stats?: StatEntry[];
 };
 
-export function AboutCarBrand({ name, tagline, description, description2 }: AboutCarBrandProps) {
+function NumericCounter({
+  value,
+  prefix,
+  suffix,
+  reduced,
+}: {
+  value: number;
+  prefix: string;
+  suffix: string;
+  reduced: boolean;
+}) {
+  // Start at final value when motion is reduced; otherwise count up from 0.
+  const [display, setDisplay] = useState(reduced ? value : 0);
+  const ref = useRef<HTMLSpanElement>(null);
+  const started = useRef(false);
+
+  useEffect(() => {
+    if (reduced || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting || started.current) return;
+        started.current = true;
+        observer.disconnect();
+
+        const startTime = Date.now();
+        const duration = 1000;
+
+        const tick = () => {
+          const p = Math.min((Date.now() - startTime) / duration, 1);
+          const eased = 1 - Math.pow(1 - p, 3);
+          setDisplay(Math.round(eased * value));
+          if (p < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      },
+      { threshold: 0.5 },
+    );
+
+    if (ref.current) observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, [value, reduced]);
+
+  return (
+    <span ref={ref}>
+      {prefix}{display}{suffix}
+    </span>
+  );
+}
+
+function StatCounter({
+  value,
+  prefix = "",
+  suffix = "",
+  reduced,
+}: {
+  value: number | string;
+  prefix?: string;
+  suffix?: string;
+  reduced: boolean;
+}) {
+  if (typeof value === "number") {
+    return <NumericCounter value={value} prefix={prefix} suffix={suffix} reduced={reduced} />;
+  }
+  return <span>{prefix}{value}{suffix}</span>;
+}
+
+export function AboutCarBrand({ name, tagline, description, description2, stats }: AboutCarBrandProps) {
   const prefersReducedMotion = useReducedMotion();
   const reduced = !!prefersReducedMotion;
 
@@ -67,30 +144,44 @@ export function AboutCarBrand({ name, tagline, description, description2 }: Abou
           </motion.div>
         </div>
 
-        {/* Decorative wave — draws in on scroll */}
-        <motion.div
-          variants={reduced ? INSTANT : fadeUpIn}
-          className="mt-14 sm:mt-16 lg:mt-20 overflow-hidden"
-          aria-hidden
-        >
-          <svg
-            viewBox="0 0 1200 48"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            className="w-full text-primary"
-            preserveAspectRatio="none"
+        {/* Stat rail — data-driven metrics from the fleet */}
+        {stats && stats.length > 0 && (
+          <motion.div
+            variants={staggerContainer({ staggerChildren: reduced ? 0 : 0.08 })}
+            className="mt-12 sm:mt-14 lg:mt-16"
           >
-            <motion.path
-              variants={reduced ? undefined : strokeDraw}
-              custom={0}
-              d="M0 32 C80 12, 160 12, 240 32 C320 52, 400 52, 480 32 C560 12, 640 12, 720 32 C800 52, 880 52, 960 32 C1040 12, 1120 12, 1200 32"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              fill="none"
-            />
-          </svg>
-        </motion.div>
+            {/* Gradient rule */}
+            <div className="h-px bg-linear-to-r from-transparent via-primary/35 to-transparent mb-8 sm:mb-10" />
+
+            <dl className="grid grid-cols-2 lg:grid-cols-4">
+              {stats.map((stat, i) => (
+                <motion.div
+                  key={stat.label}
+                  variants={reduced ? INSTANT : fadeUpIn}
+                  className={cn(
+                    "flex flex-col gap-1.5 py-6 px-5 sm:py-8 sm:px-7",
+                    i % 2 === 1 && "border-l border-foreground/8",
+                    i >= 2 && "border-t lg:border-t-0 border-foreground/8",
+                    i > 0 && i % 2 !== 0 && "lg:border-l lg:border-foreground/8",
+                    i === 2 && "lg:border-l lg:border-foreground/8",
+                  )}
+                >
+                  <dt className="text-[10px] sm:text-[11px] font-semibold tracking-[0.12em] text-foreground/40 uppercase">
+                    {stat.label}
+                  </dt>
+                  <dd className="text-[2.25rem] sm:text-[2.75rem] font-bold tracking-tight text-foreground leading-none tabular-nums">
+                    <StatCounter
+                      value={stat.value}
+                      prefix={stat.prefix}
+                      suffix={stat.suffix}
+                      reduced={reduced}
+                    />
+                  </dd>
+                </motion.div>
+              ))}
+            </dl>
+          </motion.div>
+        )}
       </motion.div>
     </section>
   );

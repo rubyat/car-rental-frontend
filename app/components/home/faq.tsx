@@ -9,7 +9,7 @@ import {
   type Variants,
 } from "motion/react";
 
-import { FAQ_COPY, FAQ_ITEMS, type FaqItem } from "@/app/lib/data/faq";
+import type { FaqItem } from "@/app/lib/api/faqs";
 import {
   IN_VIEW_ONCE,
   EASE_OUT_EXPO,
@@ -21,6 +21,8 @@ const INSTANT: Variants = {
   hidden: { opacity: 0 },
   visible: { opacity: 1, transition: { duration: 0.001 } },
 };
+
+const FAQ_HEADING_ID = "faq-heading";
 
 function FaqRow({
   item,
@@ -50,7 +52,7 @@ function FaqRow({
         className="flex w-full items-start justify-between gap-4 px-5 py-4 text-left sm:px-6 sm:py-5 cursor-pointer"
       >
         <span className="text-[14px] sm:text-[15px] font-semibold text-foreground leading-snug">
-          {item.question}
+          {item.title}
         </span>
         <span className="mt-0.5 grid size-6 shrink-0 place-items-center text-foreground/70">
           <motion.span
@@ -77,7 +79,7 @@ function FaqRow({
             className="overflow-hidden"
           >
             <p className="px-5 pb-5 -mt-1 text-[13px] leading-relaxed text-foreground/65 sm:px-6 sm:pb-6">
-              {item.answer}
+              {item.description}
             </p>
           </motion.div>
         )}
@@ -86,14 +88,19 @@ function FaqRow({
   );
 }
 
-
-export default function Faq() {
+export default function Faq({
+  sectionTitle,
+  items,
+}: {
+  sectionTitle: string;
+  items: FaqItem[];
+}) {
   const prefersReducedMotion = useReducedMotion();
   const reduced = !!prefersReducedMotion;
-  const [openId, setOpenId] = useState<string | null>(FAQ_ITEMS[0]?.id ?? null);
+  const [openId, setOpenId] = useState<number | null>(items[0]?.id ?? null);
 
   return (
-    <section aria-labelledby={FAQ_COPY.headingId} className="bg-white">
+    <section aria-labelledby={FAQ_HEADING_ID} className="bg-white">
       <motion.div
         initial="hidden"
         whileInView="visible"
@@ -104,11 +111,11 @@ export default function Faq() {
         className="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10 py-16 sm:py-20 lg:py-24"
       >
         <motion.h2
-          id={FAQ_COPY.headingId}
+          id={FAQ_HEADING_ID}
           variants={reduced ? INSTANT : fadeUpIn}
           className="whitespace-pre-line text-[26px] sm:text-[30px] lg:text-[40px] font-bold tracking-tight text-foreground leading-tight"
         >
-          {FAQ_COPY.title}
+          {sectionTitle}
         </motion.h2>
 
         <div className="mt-10 grid gap-5 lg:mt-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-8">
@@ -119,7 +126,7 @@ export default function Faq() {
             })}
             className="flex flex-col gap-3.5"
           >
-            {FAQ_ITEMS.map((item) => (
+            {items.map((item) => (
               <FaqRow
                 key={item.id}
                 item={item}

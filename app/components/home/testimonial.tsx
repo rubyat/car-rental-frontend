@@ -9,11 +9,7 @@ import {
   TESTIMONIAL_COPY,
   type Testimonial,
 } from "@/app/lib/data/testimonials";
-import {
-  IN_VIEW_ONCE,
-  fadeUpIn,
-  staggerContainer,
-} from "@/app/lib/motion";
+import { IN_VIEW_ONCE, fadeUpIn, staggerContainer } from "@/app/lib/motion";
 
 const INSTANT: Variants = {
   hidden: { opacity: 0 },
@@ -22,11 +18,7 @@ const INSTANT: Variants = {
 
 function GoogleMark() {
   return (
-    <svg
-      aria-label="Google review"
-      viewBox="0 0 48 48"
-      className="size-6"
-    >
+    <svg aria-label="Google review" viewBox="0 0 48 48" className="size-6">
       <path
         fill="#EA4335"
         d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
@@ -78,7 +70,10 @@ function SourceBadge({ source }: { source: Testimonial["source"] }) {
 
 function Stars({ rating }: { rating: number }) {
   return (
-    <div className="flex items-center gap-1" aria-label={`${rating} out of 5 stars`}>
+    <div
+      className="flex items-center gap-1"
+      aria-label={`${rating} out of 5 stars`}
+    >
       {Array.from({ length: 5 }).map((_, i) => (
         <Star
           key={i}
@@ -104,7 +99,9 @@ function TestimonialCard({ t }: { t: Testimonial }) {
       </p>
       <div className="mt-6 flex flex-col gap-3">
         <div>
-          <p className="text-[14.5px] font-semibold text-foreground">{t.author}</p>
+          <p className="text-[14.5px] font-semibold text-foreground">
+            {t.author}
+          </p>
           <p className="mt-0.5 text-[12.5px] text-foreground/55">{t.role}</p>
         </div>
         <div className="relative size-9 overflow-hidden rounded-full ring-1 ring-black/8">
@@ -176,10 +173,7 @@ export default function Testimonial() {
   const rowB = [...TESTIMONIALS].reverse();
 
   return (
-    <section
-      aria-labelledby={TESTIMONIAL_COPY.headingId}
-      className="bg-white"
-    >
+    <section aria-labelledby={TESTIMONIAL_COPY.headingId} className="bg-white">
       <motion.div
         initial="hidden"
         whileInView="visible"
@@ -209,7 +203,7 @@ export default function Testimonial() {
           className="mt-10 flex flex-col gap-6 sm:mt-12"
         >
           <MarqueeRow items={rowA} direction="ltr" reduced={reduced} />
-          <MarqueeRow items={rowB} direction="rtl" reduced={reduced} />
+          {/* <MarqueeRow items={rowB} direction="rtl" reduced={reduced} /> */}
         </motion.div>
       </motion.div>
     </section>

@@ -1,10 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { motion, useReducedMotion, type Variants } from "motion/react";
+import useSWR from "swr";
 
 import { getBrands, type BrandListItem } from "@/app/lib/api/brands";
 import { isApiError } from "@/app/lib/api/errors";
@@ -71,35 +71,28 @@ function BrandTile({
   );
 }
 
+function fetchBrands() {
+  return getBrands();
+}
+
+function extractErrorMessage(e: unknown): string {
+  if (isApiError(e)) return e.message;
+  if (e instanceof Error) return e.message;
+  return "Could not load brands. Please try again.";
+}
+
 export default function RentByBrand() {
   const prefersReducedMotion = useReducedMotion();
   const pick = (v: Variants) => (prefersReducedMotion ? INSTANT : v);
-  const [brands, setBrands] = useState<BrandListItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const data = await getBrands();
-      setBrands(data);
-    } catch (e) {
-      const message = isApiError(e)
-        ? e.message
-        : e instanceof Error
-          ? e.message
-          : "Could not load brands. Please try again.";
-      setError(message);
-      setBrands([]);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const { data, error: swrError, isLoading, mutate } = useSWR(
+    "brands",
+    fetchBrands,
+    { revalidateOnFocus: false, dedupingInterval: 60_000 },
+  );
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  const brands: BrandListItem[] = data ?? [];
+  const error = swrError ? extractErrorMessage(swrError) : null;
 
   return (
     <motion.section
@@ -138,9 +131,9 @@ export default function RentByBrand() {
       </motion.div>
 
       <AsyncListBody
-        loading={loading}
+        loading={isLoading}
         error={error}
-        onRetry={() => void load()}
+        onRetry={() => void mutate()}
         isEmpty={brands.length === 0}
         emptyMessage="No brands to show right now."
         skeleton={

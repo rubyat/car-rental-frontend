@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Equal, Phone, Mail, MapPin, User } from "lucide-react";
 
 import NavDrawer from "./NavDrawer";
@@ -36,7 +37,7 @@ function IconButton({
             "border-foreground/25 text-foreground",
             scrolled
               ? "hover:bg-foreground/5"
-              : "backdrop-blur-sm bg-white/40 hover:bg-white/60",
+              : "backdrop-blur-sm bg-white/30 hover:bg-white/60",
           )}
         >
           {children}
@@ -52,6 +53,14 @@ function IconButton({
 export default function Navbar() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const pathname = usePathname();
+
+  const handleLogoClick = (e: React.MouseEvent) => {
+    if (pathname === "/") {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
 
   useEffect(() => {
     let rafId = 0;
@@ -101,12 +110,13 @@ export default function Navbar() {
             <Equal size={36} className="hidden sm:block" strokeWidth={2} />
           </button>
 
-          <Link href="/" aria-label="Home" className="flex items-center">
+          <Link href="/" aria-label="Home" className="flex items-center" onClick={handleLogoClick}>
             <span
               className={cn(
                 "grid place-items-center w-12 h-12 sm:w-14 sm:h-14 rounded-full border transition-colors",
                 "border-foreground/25",
-                !scrolled && "backdrop-blur-sm rounded-full border-white/40 p-2",
+                !scrolled &&
+                  "backdrop-blur-sm rounded-full border-white/40 p-2",
               )}
             >
               <Image
