@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 
 import { getBrands, getBrandBySlug } from "@/app/lib/api/brands";
+import type { BrandDetail } from "@/app/lib/api/brands";
 import { BrandHero } from "@/app/components/brands/brand-hero";
 import { AboutCarBrand } from "@/app/components/brands/about-car-brand";
 import { BrandHighlights } from "@/app/components/brands/brand-highlights";
@@ -24,7 +25,7 @@ export async function generateStaticParams() {
 export default async function BrandPage({ params }: BrandPageProps) {
   const { slug } = await params;
 
-  let brand: Awaited<ReturnType<typeof getBrandBySlug>> | undefined;
+  let brand: BrandDetail | undefined;
   try {
     brand = await getBrandBySlug(slug);
   } catch {
